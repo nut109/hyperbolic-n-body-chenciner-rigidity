@@ -13,7 +13,7 @@ BINS := \
 	code/prove_euc_n7_clang \
 	code/verify_euc_n7_boost
 
-.PHONY: all build check-fma sha256 verify-quick verify-all verify-all-logged pdf clean
+.PHONY: all build check-fma sha256 verify-quick verify-all verify-all-logged check-conjecture61 pdf clean
 
 all: build check-fma sha256
 
@@ -70,9 +70,11 @@ verify-all: verify-quick
 	./code/verify_hyp_boost 6
 
 # Full 12-run cross-verification with build/host/commit/hash provenance header
+# Captures both stdout and stderr (including any FATAL diagnostics) and aborts on any non-zero exit code.
 verify-all-logged: build check-fma
-	@mkdir -p logs_repro
-	@{ \
+	@set -e; \
+	mkdir -p logs_repro; \
+	{ \
 		echo "=== REPRODUCIBILITY PROVENANCE ==="; \
 		date -u +"UTC timestamp : %Y-%m-%dT%H:%M:%SZ"; \
 		echo "Host / Kernel : $$(uname -a)"; \
@@ -82,8 +84,8 @@ verify-all-logged: build check-fma
 		echo "CXX version   : $$($(CXX) --version | head -n 1)"; \
 		echo "Source SHA256 :"; \
 		(command -v sha256sum >/dev/null 2>&1 && sha256sum code/*.h code/*.c code/*.cpp || shasum -a 256 code/*.h code/*.c code/*.cpp); \
-	} | tee logs_repro/provenance.txt
-	@for cmd in \
+	} | tee logs_repro/provenance.txt; \
+	for cmd in \
 		"./code/prove_hyp_n456_gcc 4:hyp_n4_gcc.log" \
 		"./code/prove_hyp_n456_clang 4:hyp_n4_clang.log" \
 		"./code/verify_hyp_boost 4:hyp_n4_boost_mpfr.log" \
@@ -98,8 +100,13 @@ verify-all-logged: build check-fma
 		"./code/verify_euc_n7_boost:euc_n7_boost_mpfr.log"; do \
 		c="$${cmd%%:*}"; f="$${cmd##*:}"; \
 		echo "Running $$c -> logs_repro/$$f"; \
-		{ cat logs_repro/provenance.txt; echo "Command       : $$c"; echo "======================================================================"; $$c; } > "logs_repro/$$f"; \
+		{ cat logs_repro/provenance.txt; echo "Command       : $$c"; echo "======================================================================"; } > "logs_repro/$$f"; \
+		$$c >> "logs_repro/$$f" 2>&1 || { echo "FAILED: $$c (see logs_repro/$$f)" >&2; exit 1; }; \
 	done
+
+# Reproduce Section 6 full-simplex numerical check for Conjecture 6.1 (10,000 binary64 + 478 60-digit checks)
+check-conjecture61:
+	python3 scripts/check_conjecture61.py
 
 pdf:
 	cd paper && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex

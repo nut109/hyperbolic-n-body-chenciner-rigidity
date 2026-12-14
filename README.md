@@ -1,6 +1,6 @@
 # Variational and Computer-Assisted Rigidity of Co-Circular Elliptic Relative Equilibria on $\mathbb{H}^2$ ($n \le 6$) and in the Euclidean Newtonian $7$-Body Problem
 
-**Authors:** Fashen Ren (`fren483@connect.hkust-gz.edu.cn`, ORCID: [0009-0006-4822-8620](https://orcid.org/0009-0006-4822-8620)), Shibo Zheng (`2023151610075@stu.scu.edu.cn`)  
+**Authors:** Fashen Ren (`fren483@connect.hkust-gz.edu.cn`, ORCID: [0009-0006-4822-8620](https://orcid.org/0009-0006-4822-8620)), Shibo Zheng (`2023151610075@stu.scu.edu.cn`, ORCID: [0009-0006-4347-0098](https://orcid.org/0009-0006-4347-0098))  
 **Manuscript:** [paper/main.pdf](paper/main.pdf) (24 pages, LaTeX source in [paper/main.tex](paper/main.tex))  
 **2020 Mathematics Subject Classification:** `70F10` (Primary); `65G20`, `65G40` (Secondary)  
 **Keywords:** co-circular central configurations, Chenciner's problem, curved $n$-body problem, hyperbolic plane, relative equilibria, interval arithmetic, computer-assisted proof  
@@ -19,7 +19,7 @@ Every result in [paper/main.pdf](paper/main.pdf) is either proved purely analyti
 | **Theorem 1.1(iii)** (Section 4) | $\mathbb{H}^2$, $n = 4, 5, 6$, all $R \in (0, \infty)$ ($q \in [0, 1]$) | Variational + CAP | `code/prove_hyp_n456.c`, `code/iv_core.h`, `code/verify_hyp_boost.cpp` → `logs/hyp_n{4,5,6}_{gcc,clang,boost_mpfr}.log` (9 runs) | Certified (9/9, 0 FMA) |
 | **Theorem 1.1(iv)** (Proposition 2.7) | $\mathbb{S}^2$ ($q < 0$), $n = 3$, full 5-regime algebraic bifurcation classification for $\rho = \sin R \in (0, 1)$ | Purely analytic (closed form) + MPFR cross-check | Exact cubic factorization; $\rho = \frac{9}{10}$ cross-checked in `code/verify_hyp_boost.cpp` → `logs/hyp_n4_boost_mpfr.log` | Proved & cross-checked |
 | **Theorem 1.2** (Section 5) | Euclidean Newtonian $n = 7$ ($q = 0$, Chenciner's problem / ACS Problem 12) | $f_{16}/F_{1/12}$ decoupling + Jensen floor ($m_i > 0.046$) + CAP | `code/prove_euc_n7.c`, `code/verify_euc_n7_boost.cpp` → `logs/euc_n7_{gcc,clang,boost_mpfr}.log` (3 runs) | Certified (3/3, 0 FMA) |
-| **Conjecture 6.1** (Sharpness & sampling) | All $n \ge 3$, all $q \in [0, 1]$: uniform sharpness of $\frac{n}{n-1}$, $n=3$ symmetric slice, and $10{,}000$-sample full-simplex check | Purely analytic (sharpness) + numerical evidence; conjecture open for general $n$ | — | Sharpness proved |
+| **Conjecture 6.1** (Sharpness & sampling) | All $n \ge 3$, all $q \in [0, 1]$: uniform sharpness of $\frac{n}{n-1}$, $n=3$ symmetric slice, and $10{,}000$-sample + $60$-digit check | Purely analytic (sharpness) + `scripts/check_conjecture61.py`; conjecture open for general $n$ | `scripts/check_conjecture61.py` (`make check-conjecture61`) | Sharpness proved |
 | **Proposition 6.2** | Indefiniteness of $\operatorname{Sym}(D_m M_{\mathrm{red}})|_{\mathbf{1}^\perp}$ at $n = 4, q = 0$ | Analytic negative direction + Boost.Interval Krawczyk/Cholesky | `code/verify_hyp_boost.cpp` → `logs/hyp_n4_boost_mpfr.log` | Certified |
 
 ---
@@ -45,6 +45,8 @@ hyperbolic-n-body-chenciner-rigidity/
 │   ├── verify_hyp_boost.cpp        # Independent C++17 Boost.Interval + MPFR-256 verifier for H^2 & Prop 6.2
 │   ├── prove_euc_n7.c              # Single-file standalone ISO C11 verifier for Euclidean n = 7 (verbatim iv_core.h copy)
 │   └── verify_euc_n7_boost.cpp     # Independent C++17 Boost.Interval + MPFR-256 verifier for n = 7
+├── scripts/
+│   └── check_conjecture61.py       # 10,000-sample binary64 + 60-digit near-critical audit for Conjecture 6.1
 └── logs/
     ├── hyp_n4_gcc.log              # Verbatim GCC 9.4.0 log (H^2, n = 4)
     ├── hyp_n4_clang.log            # Verbatim Clang 8.0.1 log (H^2, n = 4)
@@ -77,8 +79,12 @@ make build check-fma
 # 3. Fast verification (<10 s on multi-core x86_64): H^2 n=4,5 + Prop 6.2 + MPFR S^2 cross-check
 make verify-quick
 
-# 4. Full 12-run cross-verification (H^2 n=4,5,6 and Euclidean n=7 across all 3 environments)
+# 4. Full 12-run cross-verification (use verify-all-logged to record host/compiler/commit/SHA256 provenance)
 make verify-all
+make verify-all-logged
+
+# 5. Reproduce Section 6 Conjecture 6.1 check (10,000 binary64 + 478 60-digit near-critical audits)
+make check-conjecture61
 ```
 
 Manual compilation commands (dual-socket AMD EPYC 9354 Linux `x86_64`, Ubuntu 20.04, kernel `5.4.0-216-generic`):
