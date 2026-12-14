@@ -5,8 +5,8 @@ type: software
 version: "1.0.0"
 date-released: "2026-12-14"
 license: MIT
-repository-code: "https://github.com/nut109/cocircular-rigidity-hyperbolic-nbody"
-url: "https://github.com/nut109/cocircular-rigidity-hyperbolic-nbody"
+repository-code: "https://github.com/nut109/hyperbolic-n-body-chenciner-rigidity"
+url: "https://github.com/nut109/hyperbolic-n-body-chenciner-rigidity"
 authors:
   - family-names: Ren
     given-names: Fashen

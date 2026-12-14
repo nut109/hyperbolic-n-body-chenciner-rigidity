@@ -27,7 +27,7 @@ Every result in [paper/main.pdf](paper/main.pdf) is either proved purely analyti
 ## Directory Layout
 
 ```text
-cocircular-rigidity-hyperbolic-nbody/
+hyperbolic-n-body-chenciner-rigidity/
 ├── README.md                       # Overview, theorem-to-artifact map, reproducibility & BibTeX
 ├── HISTORY.md                      # Revision history and verification audit trail
 ├── CITATION.cff                    # Machine-readable citation metadata (GitHub / Zenodo)
@@ -137,7 +137,7 @@ In all 12 runs, `Integrity audit : PASSED` is enforced at exit, the exact binary
   title  = {Variational and Computer-Assisted Rigidity of Co-Circular Elliptic Relative Equilibria on $\mathbb{H}^2$ ($n \le 6$) and in the Euclidean Newtonian $7$-Body Problem},
   year   = {2026},
   month  = dec,
-  url    = {https://github.com/nut109/cocircular-rigidity-hyperbolic-nbody}
+  url    = {https://github.com/nut109/hyperbolic-n-body-chenciner-rigidity}
 }
 ```
 
