@@ -1,6 +1,6 @@
 # Variational and Computer-Assisted Rigidity of Co-Circular Elliptic Relative Equilibria on $\mathbb{H}^2$ ($n \le 6$) and in the Euclidean Newtonian $7$-Body Problem
 
-**Author:** Fashen Ren (`fren483@connect.hkust-gz.edu.cn`, ORCID: [0009-0006-4822-8620](https://orcid.org/0009-0006-4822-8620))  
+**Authors:** Fashen Ren (`fren483@connect.hkust-gz.edu.cn`, ORCID: [0009-0006-4822-8620](https://orcid.org/0009-0006-4822-8620)), Shibo Zheng (`2023151610075@stu.scu.edu.cn`)  
 **Manuscript:** [paper/main.pdf](paper/main.pdf) (24 pages, LaTeX source in [paper/main.tex](paper/main.tex))  
 **2020 Mathematics Subject Classification:** `70F10` (Primary); `65G20`, `65G40` (Secondary)  
 **Keywords:** co-circular central configurations, Chenciner's problem, curved $n$-body problem, hyperbolic plane, relative equilibria, interval arithmetic, computer-assisted proof  
@@ -133,7 +133,7 @@ In all 12 runs, `Integrity audit : PASSED` is enforced at exit, the exact binary
 
 ```bibtex
 @misc{ren2026cocircular,
-  author = {Ren, Fashen},
+  author = {Ren, Fashen and Zheng, Shibo},
   title  = {Variational and Computer-Assisted Rigidity of Co-Circular Elliptic Relative Equilibria on $\mathbb{H}^2$ ($n \le 6$) and in the Euclidean Newtonian $7$-Body Problem},
   year   = {2026},
   month  = dec,
