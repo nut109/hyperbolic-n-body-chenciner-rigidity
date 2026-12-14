@@ -40,10 +40,10 @@ hyperbolic-n-body-chenciner-rigidity/
 │   ├── main.tex                    # Complete 24-page LaTeX manuscript (0 warnings, 0 overfulls)
 │   └── main.pdf                    # Compiled PDF (embedded Title/Author/MSC/Keywords metadata)
 ├── code/
-│   ├── iv_core.h                   # Shared bit-exact ±1 ulp outward rounding & Wilkinson trig
+│   ├── iv_core.h                   # Bit-exact ±1 ulp outward rounding & Wilkinson trig header (for prove_hyp_n456.c)
 │   ├── prove_hyp_n456.c            # Zero-dependency ISO C11 verifier for H^2 (n = 4, 5, 6; q in [0,1])
 │   ├── verify_hyp_boost.cpp        # Independent C++17 Boost.Interval + MPFR-256 verifier for H^2 & Prop 6.2
-│   ├── prove_euc_n7.c              # Zero-dependency ISO C11 verifier for Euclidean n = 7
+│   ├── prove_euc_n7.c              # Single-file standalone ISO C11 verifier for Euclidean n = 7 (verbatim iv_core.h copy)
 │   └── verify_euc_n7_boost.cpp     # Independent C++17 Boost.Interval + MPFR-256 verifier for n = 7
 └── logs/
     ├── hyp_n4_gcc.log              # Verbatim GCC 9.4.0 log (H^2, n = 4)

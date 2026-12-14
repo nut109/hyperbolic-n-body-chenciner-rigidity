@@ -13,7 +13,7 @@ BINS := \
 	code/prove_euc_n7_clang \
 	code/verify_euc_n7_boost
 
-.PHONY: all build check-fma sha256 verify-quick verify-all pdf clean
+.PHONY: all build check-fma sha256 verify-quick verify-all verify-all-logged pdf clean
 
 all: build check-fma sha256
 
@@ -68,6 +68,38 @@ verify-all: verify-quick
 	./code/prove_hyp_n456_gcc 6
 	./code/prove_hyp_n456_clang 6
 	./code/verify_hyp_boost 6
+
+# Full 12-run cross-verification with build/host/commit/hash provenance header
+verify-all-logged: build check-fma
+	@mkdir -p logs_repro
+	@{ \
+		echo "=== REPRODUCIBILITY PROVENANCE ==="; \
+		date -u +"UTC timestamp : %Y-%m-%dT%H:%M:%SZ"; \
+		echo "Host / Kernel : $$(uname -a)"; \
+		echo "Git commit    : $$(git rev-parse HEAD 2>/dev/null || echo unknown)"; \
+		echo "CC version    : $$($(CC) --version | head -n 1)"; \
+		echo "CLANG version : $$($(CLANG) --version | head -n 1)"; \
+		echo "CXX version   : $$($(CXX) --version | head -n 1)"; \
+		echo "Source SHA256 :"; \
+		(command -v sha256sum >/dev/null 2>&1 && sha256sum code/*.h code/*.c code/*.cpp || shasum -a 256 code/*.h code/*.c code/*.cpp); \
+	} | tee logs_repro/provenance.txt
+	@for cmd in \
+		"./code/prove_hyp_n456_gcc 4:hyp_n4_gcc.log" \
+		"./code/prove_hyp_n456_clang 4:hyp_n4_clang.log" \
+		"./code/verify_hyp_boost 4:hyp_n4_boost_mpfr.log" \
+		"./code/prove_hyp_n456_gcc 5:hyp_n5_gcc.log" \
+		"./code/prove_hyp_n456_clang 5:hyp_n5_clang.log" \
+		"./code/verify_hyp_boost 5:hyp_n5_boost_mpfr.log" \
+		"./code/prove_hyp_n456_gcc 6:hyp_n6_gcc.log" \
+		"./code/prove_hyp_n456_clang 6:hyp_n6_clang.log" \
+		"./code/verify_hyp_boost 6:hyp_n6_boost_mpfr.log" \
+		"./code/prove_euc_n7_gcc:euc_n7_gcc.log" \
+		"./code/prove_euc_n7_clang:euc_n7_clang.log" \
+		"./code/verify_euc_n7_boost:euc_n7_boost_mpfr.log"; do \
+		c="$${cmd%%:*}"; f="$${cmd##*:}"; \
+		echo "Running $$c -> logs_repro/$$f"; \
+		{ cat logs_repro/provenance.txt; echo "Command       : $$c"; echo "======================================================================"; $$c; } > "logs_repro/$$f"; \
+	done
 
 pdf:
 	cd paper && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
