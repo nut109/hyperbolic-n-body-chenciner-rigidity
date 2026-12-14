@@ -2,6 +2,16 @@
 
 This changelog tracks public releases, mathematical refinements, and verifier audits for the manuscript and computer-assisted proof package. Prior versions will remain archived via Git tags (and Zenodo versioned snapshots once a release DOI is minted).
 
+## Revision 2 — Peer-Review Polish & Audit Map (2026-12-14)
+
+- **Manuscript (`paper/main.tex`, `paper/main.pdf`, 24 pages, 0 warnings / 0 overfulls)** (zero changes to verification code or logs; all 17 `SHA256SUMS` unchanged):
+  - Clarified concentric orbit-circle scope in Abstract, Section 1, Theorem 1.1, and Section 2.1, and revised Section 2.3 so automatic vanishing of the extrinsic Euclidean center of mass is presented uniformly with the centered Euclidean ($q = 0$) case and Lorentz boost conservation.
+  - Replaced `"short proof"` with `"variational and certified proof"` / `"analytic reduction and certified computation"` for Theorem 1.2, clarifying its role as an independent verification complementary to Wu's unrefereed preprint and Lean 4 formalization.
+  - Tightened Section 2.6 / Proposition 2.6 heading from `"local rigidity"` to `"dipole/antipodal spectral negativity"` (noting full local rigidity for $n = 3, 4$) and clarified the novelty of Proposition 2.7 ($\mathbb{S}^2$) relative to Diacu (2015).
+  - Eliminated notation collisions across Sections 2–6 and Appendix A (`[m_j](Z)` vs. radial force `M_i`, `m_{\mathrm{floor},n}`, `\mathcal{D}_E`, `\mathcal{A}_4/\mathcal{B}_4`, `S_0/S_2/S_q`, `\nu_k`), clarified interval retention of first-order terms in (27), explicit monotonicity in Section 4.1(a)–(b), and narrow certified margins in Remark 5.5.
+  - Added $10{,}000$-sample full-simplex Dirichlet numerical check for Conjecture 6.1 ($n \in \{3,\dots,15\}$, zero violations).
+  - Expanded Appendix A (x86-64 SSE2 specification, exact Sterbenz lemma across $(1.58, 6.50]$, trigonometric input domain invariance & runtime guards, and Env 3 `RoundGuard`/MPFR/`volatile` safeguards under GCC `-frounding-math`) and added **Appendix B (Table 3: Lemma-to-Code Audit Map)** mapping every pruning rule and certificate to exact functions and line ranges in both independent implementations.
+
 ## Unreleased / Initial Public Repository (2026-12-14)
 
 - **Manuscript (`paper/main.tex`, `paper/main.pdf`, 22 pages, 0 warnings / 0 overfulls)**:

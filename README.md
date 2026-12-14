@@ -1,7 +1,7 @@
 # Variational and Computer-Assisted Rigidity of Co-Circular Elliptic Relative Equilibria on $\mathbb{H}^2$ ($n \le 6$) and in the Euclidean Newtonian $7$-Body Problem
 
 **Author:** Fashen Ren (`fren483@connect.hkust-gz.edu.cn`, ORCID: [0009-0006-4822-8620](https://orcid.org/0009-0006-4822-8620))  
-**Manuscript:** [paper/main.pdf](paper/main.pdf) (22 pages, LaTeX source in [paper/main.tex](paper/main.tex))  
+**Manuscript:** [paper/main.pdf](paper/main.pdf) (24 pages, LaTeX source in [paper/main.tex](paper/main.tex))  
 **2020 Mathematics Subject Classification:** `70F10` (Primary); `65G20`, `65G40` (Secondary)  
 **Keywords:** co-circular central configurations, Chenciner's problem, curved $n$-body problem, hyperbolic plane, relative equilibria, interval arithmetic, computer-assisted proof  
 **License:** Code & logs under [MIT](LICENSE); manuscript under CC BY 4.0
@@ -14,12 +14,12 @@ Every result in [paper/main.pdf](paper/main.pdf) is either proved purely analyti
 
 | Result | Scope | Proof Type | Verification Code & Logs | Status |
 |---|---|---|---|---|
-| **Theorem 1.1(i)** (Lemmas 2.1–2.3, Thm. 2.4, Prop. 2.6) | All $n \ge 3$, all $q \in [0, 1]$: automatic zero CoM, $m_i < \frac{1}{2}$, sharp $\Delta_i \le \frac{2\pi}{3}$, dipole/antipodal local rigidity | Purely analytic | — | Proved |
+| **Theorem 1.1(i)** (Lemmas 2.1–2.3, Thm. 2.4, Prop. 2.6) | All $n \ge 3$, all $q \in [0, 1]$: concentric orbit-circle automatic zero CoM, $m_i < \frac{1}{2}$, sharp $\Delta_i \le \frac{2\pi}{3}$, dipole/antipodal spectral negativity | Purely analytic | — | Proved |
 | **Theorem 1.1(ii)** (Corollary 2.5) | $\mathbb{H}^2$, $n = 3$, all $R \in (0, \infty)$ ($q \in [0, 1]$) | Purely analytic | — | Proved |
 | **Theorem 1.1(iii)** (Section 4) | $\mathbb{H}^2$, $n = 4, 5, 6$, all $R \in (0, \infty)$ ($q \in [0, 1]$) | Variational + CAP | `code/prove_hyp_n456.c`, `code/iv_core.h`, `code/verify_hyp_boost.cpp` → `logs/hyp_n{4,5,6}_{gcc,clang,boost_mpfr}.log` (9 runs) | Certified (9/9, 0 FMA) |
 | **Theorem 1.1(iv)** (Proposition 2.7) | $\mathbb{S}^2$ ($q < 0$), $n = 3$, full 5-regime algebraic bifurcation classification for $\rho = \sin R \in (0, 1)$ | Purely analytic (closed form) + MPFR cross-check | Exact cubic factorization; $\rho = \frac{9}{10}$ cross-checked in `code/verify_hyp_boost.cpp` → `logs/hyp_n4_boost_mpfr.log` | Proved & cross-checked |
 | **Theorem 1.2** (Section 5) | Euclidean Newtonian $n = 7$ ($q = 0$, Chenciner's problem / ACS Problem 12) | $f_{16}/F_{1/12}$ decoupling + Jensen floor ($m_i > 0.046$) + CAP | `code/prove_euc_n7.c`, `code/verify_euc_n7_boost.cpp` → `logs/euc_n7_{gcc,clang,boost_mpfr}.log` (3 runs) | Certified (3/3, 0 FMA) |
-| **Conjecture 6.1** (Sharpness) | All $n \ge 3$, all $q \in [0, 1]$: uniform sharpness of $\frac{n}{n-1}$ & $n=3$ symmetric slice | Purely analytic (sharpness); conjecture open for general $n$ | — | Sharpness proved |
+| **Conjecture 6.1** (Sharpness & sampling) | All $n \ge 3$, all $q \in [0, 1]$: uniform sharpness of $\frac{n}{n-1}$, $n=3$ symmetric slice, and $10{,}000$-sample full-simplex check | Purely analytic (sharpness) + numerical evidence; conjecture open for general $n$ | — | Sharpness proved |
 | **Proposition 6.2** | Indefiniteness of $\operatorname{Sym}(D_m M_{\mathrm{red}})|_{\mathbf{1}^\perp}$ at $n = 4, q = 0$ | Analytic negative direction + Boost.Interval Krawczyk/Cholesky | `code/verify_hyp_boost.cpp` → `logs/hyp_n4_boost_mpfr.log` | Certified |
 
 ---
@@ -37,7 +37,7 @@ hyperbolic-n-body-chenciner-rigidity/
 ├── SHA256SUMS                      # Verbatim SHA-256 manifest for all 5 source files & 12 logs
 ├── .gitignore
 ├── paper/
-│   ├── main.tex                    # Complete 22-page LaTeX manuscript (0 warnings, 0 overfulls)
+│   ├── main.tex                    # Complete 24-page LaTeX manuscript (0 warnings, 0 overfulls)
 │   └── main.pdf                    # Compiled PDF (embedded Title/Author/MSC/Keywords metadata)
 ├── code/
 │   ├── iv_core.h                   # Shared bit-exact ±1 ulp outward rounding & Wilkinson trig
