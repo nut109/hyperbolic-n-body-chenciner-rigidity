@@ -1,6 +1,9 @@
 # Variational and Computer-Assisted Rigidity of Co-Circular Elliptic Relative Equilibria on $\mathbb{H}^2$ ($n \le 6$) and in the Euclidean Newtonian $7$-Body Problem
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25176750.svg)](https://doi.org/10.5281/zenodo.25176750)
+
 **Authors:** Fashen Ren (`fren483@connect.hkust-gz.edu.cn`, ORCID: [0009-0006-4822-8620](https://orcid.org/0009-0006-4822-8620)), Shibo Zheng (`2023151610075@stu.scu.edu.cn`, ORCID: [0009-0006-4347-0098](https://orcid.org/0009-0006-4347-0098))  
+**Permanent Archive (Zenodo Concept DOI):** [10.5281/zenodo.25176750](https://doi.org/10.5281/zenodo.25176750)  
 **Manuscript:** [paper/main.pdf](paper/main.pdf) (24 pages, LaTeX source in [paper/main.tex](paper/main.tex))  
 **2020 Mathematics Subject Classification:** `70F10` (Primary); `65G20`, `65G40` (Secondary)  
 **Keywords:** co-circular central configurations, Chenciner's problem, curved $n$-body problem, hyperbolic plane, relative equilibria, interval arithmetic, computer-assisted proof  
@@ -143,6 +146,7 @@ In all 12 runs, `Integrity audit : PASSED` is enforced at exit, the exact binary
   title  = {Variational and Computer-Assisted Rigidity of Co-Circular Elliptic Relative Equilibria on $\mathbb{H}^2$ ($n \le 6$) and in the Euclidean Newtonian $7$-Body Problem},
   year   = {2026},
   month  = dec,
+  doi    = {10.5281/zenodo.25176750},
   url    = {https://github.com/nut109/hyperbolic-n-body-chenciner-rigidity}
 }
 ```

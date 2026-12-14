@@ -2,7 +2,8 @@ cff-version: 1.2.0
 message: "If you use this manuscript, verification software, or execution logs, please cite it as below."
 title: "Variational and Computer-Assisted Rigidity of Co-Circular Elliptic Relative Equilibria on H^2 (n <= 6) and in the Euclidean Newtonian 7-Body Problem"
 type: software
-version: "1.0.0"
+version: "1.0.1"
+doi: "10.5281/zenodo.25176750"
 date-released: "2026-12-14"
 license: MIT
 repository-code: "https://github.com/nut109/hyperbolic-n-body-chenciner-rigidity"

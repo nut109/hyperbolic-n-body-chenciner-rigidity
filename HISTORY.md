@@ -2,9 +2,16 @@
 
 This changelog tracks public releases, mathematical refinements, and verifier audits for the manuscript and computer-assisted proof package. Prior versions will remain archived via Git tags (and Zenodo versioned snapshots once a release DOI is minted).
 
-## Revision 2 — Peer-Review Polish & Audit Map (2026-12-14)
+## v1.0.1 — Permanent Zenodo DOI Embedded (2026-12-14)
 
-- **Manuscript (`paper/main.tex`, `paper/main.pdf`, 24 pages, 0 warnings / 0 overfulls)** (zero changes to verification code or logs; all 17 `SHA256SUMS` unchanged):
+- Embedded the permanent Zenodo Concept DOI (`10.5281/zenodo.25176750`, always resolving to the latest archival snapshot) in `paper/main.tex`, `paper/main.pdf`, `CITATION.cff`, and `README.md` (with Zenodo badge and BibTeX `doi` field).
+- Zero changes to `code/`, `scripts/`, or `logs/` (`make sha256` passes 18/18).
+
+## v1.0.0 — First Public Archival Release & Peer-Review Polish (2026-12-14)
+
+- Publicly released on GitHub and permanently archived on Zenodo (Concept DOI `10.5281/zenodo.25176750`; v1.0.0 Version DOI `10.5281/zenodo.25176751`).
+- Added co-author Shibo Zheng (`2023151610075@stu.scu.edu.cn`, ORCID `0009-0006-4347-0098`) and standalone reproducible script `scripts/check_conjecture61.py` (`make check-conjecture61`, included in `SHA256SUMS`).
+- **Manuscript (`paper/main.tex`, `paper/main.pdf`, 24 pages, 0 warnings / 0 overfulls)** (zero changes to verification code or logs; all 18 `SHA256SUMS` pass):
   - Clarified concentric orbit-circle scope in Abstract, Section 1, Theorem 1.1, and Section 2.1, and revised Section 2.3 so automatic vanishing of the extrinsic Euclidean center of mass is presented uniformly with the centered Euclidean ($q = 0$) case and Lorentz boost conservation.
   - Replaced `"short proof"` with `"variational and certified proof"` / `"analytic reduction and certified computation"` for Theorem 1.2, clarifying its role as an independent verification complementary to Wu's unrefereed preprint and Lean 4 formalization.
   - Tightened Section 2.6 / Proposition 2.6 heading from `"local rigidity"` to `"dipole/antipodal spectral negativity"` (noting full local rigidity for $n = 3, 4$) and clarified the novelty of Proposition 2.7 ($\mathbb{S}^2$) relative to Diacu (2015).
