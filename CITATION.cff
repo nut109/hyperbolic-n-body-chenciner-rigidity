@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, verification software, or execution logs, please cite it as below."
+title: "Variational and Computer-Assisted Rigidity of Co-Circular Elliptic Relative Equilibria on H^2 (n <= 6) and in the Euclidean Newtonian 7-Body Problem"
+type: software
+version: "1.0.0"
+date-released: "2026-12-14"
+license: MIT
+repository-code: "https://github.com/nut109/cocircular-rigidity-hyperbolic-nbody"
+url: "https://github.com/nut109/cocircular-rigidity-hyperbolic-nbody"
+authors:
+  - family-names: Ren
+    given-names: Fashen
+    email: fren483@connect.hkust-gz.edu.cn
+keywords:
+  - n-body problem
+  - central configurations
+  - co-circular central configurations
+  - Chenciner problem
+  - curved n-body problem
+  - hyperbolic plane
+  - relative equilibria
+  - interval arithmetic
+  - computer-assisted proof
+  - MSC 70F10
+  - MSC 65G20
+  - MSC 65G40

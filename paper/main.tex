@@ -1,0 +1,1083 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Variational and Computer-Assisted Rigidity of Co-Circular Elliptic Relative Equilibria on H2 (n <= 6) and in the Euclidean Newtonian 7-Body Problem},
+  pdfauthor={Fashen Ren},
+  pdfsubject={MSC 2020: 70F10 (Primary); 65G20, 65G40 (Secondary)},
+  pdfkeywords={co-circular central configurations, Chenciner problem, curved n-body problem, hyperbolic plane, relative equilibria, interval arithmetic, computer-assisted proof}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Hy}{\mathbb{H}}
+\newcommand{\Sp}{\mathbb{S}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\fl}{\operatorname{fl}}
+\newcommand{\ulp}{\operatorname{ulp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Sym}{\operatorname{Sym}}
+
+\title{\textbf{Variational and Computer-Assisted Rigidity of Co-Circular Elliptic Relative Equilibria on $\Hy^2$ ($n \le 6$) and in the Euclidean Newtonian $7$-Body Problem}}
+\author{Fashen Ren\thanks{Email: \texttt{fren483@connect.hkust-gz.edu.cn}}}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish two rigidity theorems for co-circular relative equilibria of the $n$-body problem with strictly positive masses via a unified variational, spectral, and interval-arithmetic framework:
+\begin{enumerate}[label=(\Alph*), leftmargin=2.0em, itemsep=1pt, topsep=2pt]
+  \item \emph{Full-radius rigidity on the hyperbolic plane $\Hy^2$ ($n = 3,4,5,6$).} Under the compactification $q := \sinh^2 R / (1 + \sinh^2 R) \in [0,1]$, which unites the Euclidean Newtonian limit ($q = 0$) with the asymptotic $\alpha = 4$ power-law limit ($q = 1$), we prove that every co-circular elliptic relative equilibrium of $n \ge 3$ positive masses on $\Hy^2$ automatically has vanishing Euclidean center of mass $\sum_{i=0}^{n-1} m_i e^{\mathrm{i}\theta_i} = 0$, satisfies $m_i < \frac{1}{2}$, and obeys the sharp universal angular gap bound $\Delta_i \le \frac{2\pi}{3}$. This immediately yields a short, purely analytic proof of full-radius uniqueness for $n = 3$. For $n = 4, 5, 6$, combining a cancellation-free tangential potential, an Energy--Jensen inequality, bipartite log-convex gap-sum exclusion ($n = 6$), normalized graph-Laplacian angle locking, and a zero-inversion edge-sum Schur complement certificate near the regular $n$-gon proves that the equal-mass regular $n$-gon is the unique co-circular elliptic relative equilibrium for all $R \in (0,\infty)$ ($q \in [0,1]$). By contrast, on the sphere $\Sp^2$, rigidity already fails at $n = 3$ via an explicit closed-form algebraic family of non-regular isosceles equilibria for every $\sin R \in [\frac{4}{5}, 1) \setminus \{\sqrt{\frac{2}{3}}\}$.
+  \item \emph{Independent short proof of Chenciner's problem at Euclidean Newtonian $n = 7$.} Decoupling Wang's dual functional $F_c = U + c I$ between $c = \frac{1}{16}$ (global ellipsoid cap) and $c = \frac{1}{12}$ (cyclic-shift Dirichlet lower bound) breaks Wang's (2023) $1.25$ mass-side barrier via $(\frac{2}{7}\csc\frac{\pi}{7} + \frac{1}{6})^3 < \frac{9}{16}$; paired with a $7$-cycle effective-resistance convexity certificate, this yields a compact, self-contained proof of uniqueness of the equal-mass regular heptagon.
+\end{enumerate}
+All computer-assisted certificates are independently cross-verified by two distinct implementations executed across three FMA-free compilation and arithmetic environments (zero-dependency ISO~C11 with Wilkinson-certified polynomial trigonometry under two compilers, and C++17 Boost.Interval hardware directed rounding paired with $256$-bit GNU~MPFR).
+
+\medskip\noindent
+\textbf{2020 Mathematics Subject Classification.} 70F10 (Primary); 65G20, 65G40 (Secondary).
+
+\smallskip\noindent
+\textbf{Keywords.} Co-circular central configurations, Chenciner's problem, curved $n$-body problem, hyperbolic plane, relative equilibria, interval arithmetic, computer-assisted proof.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+In the classical planar Newtonian $n$-body problem with strictly positive masses $m_0,\dots,m_{n-1} > 0$, a central configuration $(m,q)$ satisfies $\sum_{j\ne i} m_j(q_j-q_i)/\norm{q_j-q_i}^3 = -\lambda(q_i - q_{\mathrm{cm}})$ and generates rigidly rotating relative equilibria. In 2001, Alain Chenciner~\cite{Chenciner2001} asked whether the regular $n$-gon with equal masses is the unique \emph{centered co-circular} central configuration (all bodies on a common circle whose center is $q_{\mathrm{cm}}$)---recorded as Problem~12 of the Albouy--Cabral--Santos list~\cite{ACS2012}. Following the classical $n = 3$ case, Hampton~\cite{Hampton2005} settled $n = 4$, Llibre and Valls~\cite{LV2015} settled $n = 5$, and Zhiqiang Wang~\cite{Wang2023} settled all $n \le 6$ for Newtonian gravity (and general power-law potentials $U_\alpha$ satisfying $\frac{1}{n}\sum_{j=1}^{n-1}\csc^\alpha\frac{j\pi}{n} \le 1 + \frac{\alpha}{4}$). At Newtonian $n = 7$, however, $\frac{1}{7}\sum_{j=1}^6\csc\frac{j\pi}{7} = \frac{4}{7}\csc\frac{\pi}{7} \approx 1.31701 > 1.25$, blocking Wang's global criterion; partial progress for $n-3$ equal masses was obtained by Tang and Zhu~\cite{TZ2024}. Very recently, Chih-Yao Wu~\cite{Wu2026} posted a preprint and Lean~4 formalization establishing rigidity for all $n \ge 2$ and all homogeneous and logarithmic Euclidean potentials ($\alpha \ge 0$) via periodic lifting to the real line and positive integral-kernel quadrature.
+
+The natural geometric generalization of the $n$-body problem to spaces of constant Gaussian curvature $\kappa \in \{-1, +1\}$---the hyperbolic plane $\Hy^2$ and the sphere $\Sp^2$, governed by the intrinsic cotangent potential $\sum_{i<j} m_i m_j \coth d_{ij}$ on $\Hy^2$ and $\sum_{i<j} m_i m_j \cot d_{ij}$ on $\Sp^2$---was developed systematically by Diacu, P\'erez-Chavela, and Santoprete~\cite{DPCS2012} and Diacu~\cite{Diacu2012Book,Diacu2012TAMS,Diacu2015} (see also~\cite{Zhu2014}). On $\Hy^2$, elliptic relative equilibria rotate rigidly around a point along a hyperbolic circle of radius $R \in (0,\infty)$. Crucially, \emph{spatial curvature breaks scale homogeneity}: the interaction kernel depends nontrivially on $R$ (interpolating from Newtonian $\alpha = 1$ as $R \to 0^+$ to $\alpha = 4$ as $R \to \infty$), so neither Wang's single-exponent criterion nor Wu's homogeneous periodic-lifting method applies to $\Hy^2$. Full-radius uniqueness of co-circular elliptic relative equilibria on $\Hy^2$ has remained open for $n \ge 4$.
+
+Our primary contribution is a unified variational, spectral, and interval-arithmetic framework on $S^1$ that resolves full-radius hyperbolic rigidity for $n = 3,4,5,6$ across all $R \in (0,\infty)$ (together with universal all-$n$ structural bounds and a clean algebraic contrast with $\Sp^2$). Within the same framework, decoupling $F_{1/16}$ and $F_{1/12}$ yields an independent, compact proof of Euclidean Newtonian Chenciner rigidity at $n = 7$.
+
+\begin{theorem}[Full-radius rigidity on $\Hy^2$ for $n = 3,4,5,6$ and all-$n$ structural bounds]\label{thm:hyp-main}
+Consider co-circular elliptic relative equilibria of $n \ge 3$ strictly positive masses $m_0,\dots,m_{n-1} > 0$ ($\sum_{i=0}^{n-1} m_i = 1$) moving on a hyperbolic circle of radius $R \in (0,\infty)$ on $\Hy^2$ (with compactified curvature parameter $q := \sinh^2 R / (1 + \sinh^2 R) \in [0,1]$).
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item \emph{All-$n$ structural constraints.} Every co-circular elliptic relative equilibrium on $\Hy^2$ (and in the limiting cases $q = 0, 1$) automatically satisfies the zero-center-of-mass identity $\sum_{i=0}^{n-1} m_i e^{\mathrm{i}\theta_i} = 0$, the strict mass cap $m_i < \frac{1}{2}$ for all $i$, and the sharp angular gap bound $\Delta_i \le \frac{2\pi}{3}$ for every consecutive gap $\Delta_i$ (with equality if and only if $n = 3$ and the configuration is the equal-mass equilateral triangle). Furthermore, at the equal-mass regular $n$-gon, the reduced radial Jacobian $D_m M_{\mathrm{red}}|_{\1^\perp}$ is strictly negative definite on the dipole ($k = 1$) and antipodal ($k = n/2$, even $n$) Fourier modes for all $n \ge 3$ and all $q \in [0,1]$.
+  \item \emph{Purely analytic full-radius uniqueness for $n = 3$.} For $n = 3$ and every $R \in (0,\infty)$ ($q \in [0,1]$), the equilateral triangle with equal masses is the unique co-circular elliptic relative equilibrium on $\Hy^2$.
+  \item \emph{Full-radius uniqueness for $n = 4,5,6$.} For $n \in \{4,5,6\}$ and every $R \in (0,\infty)$ ($q \in [0,1]$), the regular $n$-gon with equal masses is the unique co-circular elliptic relative equilibrium on $\Hy^2$ (up to rotation, reflection, and relabeling).
+  \item \emph{Sharp contrast with positive curvature $\Sp^2$.} On the unit sphere $\Sp^2$ ($q = -\rho^2/(1-\rho^2) < 0$, $\rho = \sin R \in (0,1)$), co-circular rigidity already fails at $n = 3$ via an explicit algebraic family of non-regular isosceles equilibria (consistent with Diacu~\cite{Diacu2015}): with strictly positive masses, there are no non-regular isosceles equilibria for $\rho \in (0, \frac{4}{5}) \cup \{\sqrt{\frac{2}{3}}\}$, one at the saddle-node threshold $\rho = \frac{4}{5}$ ($\cos a = \frac{1}{4}$, $m_2/m_0 = \frac{1}{2}$), two distinct branches for $\rho \in (\frac{4}{5}, \sqrt{\frac{2}{3}})$, and a unique branch for $\rho \in (\sqrt{\frac{2}{3}}, 1)$; in particular, at $\rho = \frac{9}{10}$, $\cos a = \frac{9 + 5\sqrt{17}}{36}$ and $m_2/m_0 = \frac{9 + 5\sqrt{17}}{18}$ yield an exact non-regular equilibrium at angles $(-a, a, \pi)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Independent short proof of Chenciner's problem at Euclidean $n = 7$]\label{thm:euc7-main}
+In the classical planar Euclidean Newtonian $7$-body problem ($q = 0$) with strictly positive masses $m_0,\dots,m_6 > 0$, the regular heptagon with equal masses ($m_0 = \dots = m_6$) is the unique centered co-circular central configuration, up to scaling, rotation, reflection, and relabeling.
+\end{theorem}
+
+\paragraph{Organization of the paper.}
+Section~\ref{sec:hyp-model} derives the compactified $q \in [0,1]$ hyperbolic model, proves all-$n$ structural constraints (including the real Fourier basis and $D_n$ sector reduction), establishes the cancellation-free tangential potential $\widetilde{W}_q$ and Energy--Jensen inequality, gives the short purely analytic proof of $\Delta_i \le \frac{2\pi}{3}$ and $n = 3$ uniqueness, proves exact dipole/antipodal local rigidity for all $n \ge 3$, and derives the closed-form $\Sp^2$ bifurcation family. Section~\ref{sec:angle-lock} presents the shared certified angle-locking ball theorems (both normalized graph-Laplacian rank-$1$ shifted Cholesky and circulant DFT bounds). Section~\ref{sec:hyp-cap} applies the framework to prove Theorem~\ref{thm:hyp-main}(iii) for $\Hy^2$ at $n = 4,5,6$, including exact equilibrium edge-sum Schur complements and cross-verified branch-and-bound logs. Section~\ref{sec:euc7} gives the self-contained proof of Theorem~\ref{thm:euc7-main} via $f_{16}/F_{1/12}$ decoupling, $7$-cycle effective resistance, and a structural analysis of $n = 8$. Section~\ref{sec:conjecture} formulates a sharp all-$n$ covariance conjecture on $\Hy^2$ (proving exact sharpness of the constant $\frac{n}{n-1}$ for every kernel $K_q$) and rigorously certifies an explicit counterexample refuting global negative definiteness of $\Sym(D_m M_{\mathrm{red}})|_{\1^\perp}$. Appendix~\ref{app:interval} proves outward rounding and the inductive Wilkinson error bound for our polynomial $\sin/\cos$ enclosures.
+
+\section{Unified Compactified Model on \texorpdfstring{$\Hy^2$ ($q \in [0,1]$)}{H2 (q in [0,1])} and All-\texorpdfstring{$n$}{n} Analytic Theory}\label{sec:hyp-model}
+
+\subsection{Minkowski hyperboloid derivation and singularity-free compactification}\label{subsec:hyp-deriv}
+
+Embed the hyperbolic plane of curvature $\kappa = -1$ as the upper sheet of the Minkowski hyperboloid in $\R^{2,1}$:
+\[
+  \Hy^2 := \{(x,y,z) \in \R^3 : x^2 + y^2 - z^2 = -1,\; z > 0\},
+\]
+equipped with the Lorentz inner product $\langle u, v\rangle_L := u_x v_x + u_y v_y - u_z v_z$. The geodesic distance $d_{ij} > 0$ between distinct points $q_i, q_j \in \Hy^2$ satisfies $\cosh d_{ij} = -\langle q_i, q_j\rangle_L$, and the intrinsic curved Newtonian potential is $U_{\Hy^2} := \sum_{0 \le i < j \le n-1} m_i m_j \coth d_{ij}$~\cite{DPCS2012,Diacu2012Book}.
+
+An \emph{elliptic relative equilibrium} of $n$ positive masses $m = (m_0,\dots,m_{n-1})^\top \in \Delta_{n-1}^\circ := \{m \in \R^n : m_i > 0,\, \sum_{i=0}^{n-1} m_i = 1\}$ on a hyperbolic circle of radius $R \in (0,\infty)$ takes the form
+\[
+  q_i(t) = \big(\rho\cos(\theta_i + \omega t),\; \rho\sin(\theta_i + \omega t),\; \cosh R\big),
+  \qquad \rho := \sinh R \in (0,\infty),
+\]
+with angular velocity $\omega > 0$ and ordered angles in the open chamber
+\[
+  \mathcal{C}_n := \{\theta \in \R^n : 0 < \theta_0 < \theta_1 < \dots < \theta_{n-2} < \theta_{n-1} = 2\pi\}
+\]
+(we also work on the lifted rotation-invariant cone $\widetilde{\mathcal{C}}_n := \{\theta \in \R^n : \theta_0 < \dots < \theta_{n-1} < \theta_0 + 2\pi\}$). For $i < j$, set $\phi_{ij} := \frac{1}{2}(\theta_j - \theta_i) \in (0,\pi)$ and $s_{ij} := \sin\phi_{ij} \in (0,1]$. Then
+\[
+  \cosh d_{ij} = \cosh^2 R - \sinh^2 R\cos(\theta_j - \theta_i) = 1 + 2\rho^2 s_{ij}^2,
+  \qquad
+  \sinh d_{ij} = 2\rho s_{ij}\sqrt{1 + \rho^2 s_{ij}^2}.
+\]
+The intrinsic equations of motion $q_i'' = m_i^{-1}\nabla_{\Hy^2,q_i} U_{\Hy^2} + \langle q_i', q_i'\rangle_L q_i$ project onto the unit meridian tangent $e_{R,i} = (\cosh R\cos\theta_i, \cosh R\sin\theta_i, \rho)$ and the azimuthal tangent $e_{\theta,i} = (-\rho\sin\theta_i, \rho\cos\theta_i, 0)$ (both orthogonal to $q_i$ in $\langle\cdot,\cdot\rangle_L$). Since $\langle q_i'', e_{R,i}\rangle_L = -\omega^2\rho\cosh R$, $\langle q_i'', e_{\theta,i}\rangle_L = 0$, $\frac{\partial}{\partial R_i}\cosh d_{ij}|_{R_i=R_j=R} = 2\rho\cosh R\, s_{ij}^2$, $\frac{\partial}{\partial \theta_i}\cosh d_{ij} = -2\rho^2 s_{ij}\cos\phi_{ij}$, and $\frac{d}{d(\cosh d)}\coth d = -\sinh^{-3} d$, introducing the compactified curvature parameter and rescaled squared angular velocity
+\begin{equation}\label{eq:q-compact}
+  q := \frac{\rho^2}{1 + \rho^2} \in [0,1],
+  \qquad
+  \tilde{\omega}^2 := 4\rho^3(1+\rho^2)^{3/2}\omega^2 = 4\rho^3(1-q)^{-3/2}\omega^2 > 0,
+\end{equation}
+together with the positive weight and radial/tangential kernels
+\begin{equation}\label{eq:kernels-q}
+  A_q(s) := 1 - q + q s^2 = 1 - q(1-s^2),
+  \qquad
+  K_q(s) := \frac{1}{s\, A_q(s)^{3/2}},
+  \qquad
+  T_q(\Delta\theta) := \cot\!\left(\frac{\Delta\theta}{2}\right) K_q\!\left(\abs{\sin\frac{\Delta\theta}{2}}\right),
+\end{equation}
+reduces the hyperbolic co-circular equilibrium system identically to the parameter-smooth algebraic system on $[0,1]$:
+\begin{equation}\label{eq:hyp-eq}
+  M_i(m,\theta,q) := \sum_{j \ne i} m_j K_q(s_{ij}) = \tilde{\omega}^2,
+  \qquad
+  T_i(m,\theta,q) := \sum_{j \ne i} m_j T_q(\theta_j - \theta_i) = 0,
+  \qquad i = 0,\dots,n-1.
+\end{equation}
+Notice that $A_q(s) = (1 + \rho^2 s^2)/(1+\rho^2) \in [s^2, 1]$ is strictly positive for all $(s,q) \in (0,1]\times[0,1]$. At $q = 0$ ($\rho \to 0^+$), $K_0(s) = s^{-1}$ and (for $\Delta\theta \in (0,2\pi)$) $T_0(\Delta\theta) = \cos(\frac{\Delta\theta}{2})\sin^{-2}(\frac{\Delta\theta}{2})$ recover the Euclidean Newtonian equations ($\alpha = 1$, with $\tilde{\omega}^2 = 4\lambda$); at $q = 1$ ($\rho \to \infty$), $K_1(s) = s^{-4}$ and (for $\Delta\theta \in (0,2\pi)$) $T_1(\Delta\theta) = \cos(\frac{\Delta\theta}{2})\sin^{-5}(\frac{\Delta\theta}{2})$ recover the Euclidean $\alpha = 4$ power-law equations. Thus proving uniqueness uniformly for all $q \in [0,1]$ closes the entire infinite radius range $R \in (0,\infty)$ together with both endpoints.
+
+\subsection{Cancellation-free tangential potential, strict convexity, and energy link}\label{subsec:Wq}
+
+\begin{lemma}[Cancellation-free $\widetilde{W}_q$, unique $\theta_{m,q}$, and energy link]\label{lem:Wq-energy}
+For every $(s,q) \in (0,1] \times [0,1]$, define the tangential pairwise potential $\widetilde{W}_q(s) := \int_s^1 \frac{du}{u^2 A_q(u)^{3/2}}$ and total tangential energy $U_q(m,\theta) := \sum_{0 \le i < j \le n-1} m_i m_j \widetilde{W}_q(s_{ij})$. Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item $\widetilde{W}_q(s)$ admits the exact, singularity- and cancellation-free closed form valid uniformly on all $(s,q) \in (0,1]\times[0,1]$:
+  \begin{equation}\label{eq:Wq-closed}
+    \widetilde{W}_q(s)
+    = \frac{(1 - s^2)(1 + q s^2)}{s\sqrt{A_q(s)}\,\big[(A_q(s) + q s^2) + (1+q)s\sqrt{A_q(s)}\big]}.
+  \end{equation}
+  In particular, $\widetilde{W}_q(1) = 0$, $\widetilde{W}_q(s)$ is strictly decreasing in $s \in (0,1]$ and strictly increasing in $q \in [0,1]$ for every $s \in (0,1)$ (and identically $0$ at $s = 1$), with endpoints $\widetilde{W}_0(s) = \frac{1}{s} - 1$ and $\widetilde{W}_1(s) = \frac{1}{4}\left(\frac{1}{s^4} - 1\right)$.
+  \item For every $m \in \Delta_{n-1}^\circ$ and $q \in [0,1]$, the tangential gradient $g_i(m,\theta,q) := m_i T_i(m,\theta,q)$ satisfies $g_i = 2\frac{\partial U_q}{\partial\theta_i}$ (so $\sum_{i=0}^{n-1} g_i = 0$). Its symmetric Hessian $H_\theta := D_\theta g = 2 D_\theta^2 U_q$ is the positively weighted graph Laplacian
+  \begin{equation}\label{eq:Htheta-hyp}
+    v^\top H_\theta(m,\theta,q)\, v = \sum_{0 \le i < j \le n-1} m_i m_j f_{2,q}(s_{ij})(v_j - v_i)^2,
+    \qquad
+    f_{2,q}(s) := \frac{2 - s^2}{2 s^3 A_q(s)^{3/2}} + \frac{3q(1-s^2)}{2 s A_q(s)^{5/2}} > 0.
+  \end{equation}
+  Consequently, $U_q(m,\cdot)$ is strictly convex and coercive on $\mathcal{C}_n$, admitting a unique global minimizer $\theta_{m,q} \in \mathcal{C}_n$ which is the unique solution of $T_i(m,\theta,q) = 0$ in $\mathcal{C}_n$. Moreover, $f_{2,q}(s)$ is strictly decreasing in $s \in (0,1]$ and strictly increasing in $q \in [0,1]$ for every $s \in (0,1)$ (with $f_{2,q}(1) \equiv \frac{1}{2}$).
+  \item \emph{(Energy Link.)} For every $(s,q) \in (0,1]\times[0,1]$,
+  \begin{equation}\label{eq:energy-link}
+    \widetilde{W}_q(s) + 1 \;\le\; K_q(s) \;\le\; (1 + 3q)\widetilde{W}_q(s) + 1.
+  \end{equation}
+  In particular, every solution $(m,\theta_{m,q},q)$ of~\eqref{eq:hyp-eq} obeys
+  \begin{equation}\label{eq:omega-energy-ub}
+    \tilde{\omega}^2 = \sum_{i=0}^{n-1} m_i M_i(m,\theta_{m,q},q)
+    \;\le\; (1+3q)\cdot 2 U_q(m,\theta_{m,q}) + \left(1 - \sum_{i=0}^{n-1} m_i^2\right).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For $q \in [0,1)$, direct differentiation confirms that $G_q(u) := -\frac{1 - q + 2 q u^2}{(1-q)^2 u\sqrt{A_q(u)}}$ satisfies $G_q'(u) = \frac{1}{u^2 A_q(u)^{3/2}}$, whence $\widetilde{W}_q(s) = G_q(1) - G_q(s) = \frac{1-q+2qs^2}{(1-q)^2 s\sqrt{A_q(s)}} - \frac{1+q}{(1-q)^2}$. Multiplying numerator and denominator by $(1-q+2qs^2) + (1+q)s\sqrt{A_q(s)} = (A_q(s)+qs^2) + (1+q)s\sqrt{A_q(s)} > 0$ yields the exact identity
+\[
+  (1-q+2qs^2)^2 - (1+q)^2 s^2(1-q+qs^2)
+  = (1-q)^2 (1-s^2)(1+qs^2),
+\]
+which cancels $(1-q)^2$ identically and gives~\eqref{eq:Wq-closed} for all $q \in [0,1]$ by continuity at $q = 1$. Since $\frac{1}{u^2 A_q(u)^{3/2}} > 0$ and $A_q(u) = 1 - q(1-u^2)$ strictly decreases in $q$ for $u \in (0,1)$, the integral representation immediately proves strict monotonicity in $s \in (0,1]$ and in $q \in [0,1]$ for $s \in (0,1)$.
+
+(ii) Since $\frac{\partial s_{ij}}{\partial\theta_i} = -\frac{1}{2}\cos\phi_{ij}$ and $\widetilde{W}_q'(s) = -\frac{1}{s^2 A_q(s)^{3/2}}$, we have $2\frac{\partial}{\partial\theta_i}\widetilde{W}_q(s_{ij}) = \frac{\cos\phi_{ij}}{s_{ij}^2 A_q(s_{ij})^{3/2}} = T_q(\theta_j - \theta_i)$ for $i < j$ (and $-T_q(\theta_i-\theta_j)$ for $i > j$), so $2\frac{\partial U_q}{\partial\theta_i} = m_i T_i = g_i$. Differentiating $T_q(2\phi) = \frac{\cos\phi}{\sin^2\phi\, A_q(\sin\phi)^{3/2}}$ with respect to $\phi$ gives $\frac{d}{d\phi}T_q(2\phi) = -2 f_{2,q}(\sin\phi)$ with $f_{2,q}$ as in~\eqref{eq:Htheta-hyp}; because $\frac{\partial\phi_{ij}}{\partial\theta_j} = \frac{1}{2}$, each pair $(i,j)$ contributes $m_i m_j f_{2,q}(s_{ij})(v_j - v_i)^2$ to $v^\top D_\theta g\, v$. Strict positivity of $f_{2,q}$ makes $U_q(m,\cdot)$ strictly convex on $\mathcal{C}_n$ (where $v_{n-1} = 0$), and $\widetilde{W}_q(s) \to +\infty$ as $s \to 0^+$ yields coercivity, ensuring a unique minimizer $\theta_{m,q} \in \mathcal{C}_n$. Each of the two summands in $f_{2,q}(s)$ is manifestly decreasing in $s \in (0,1]$ and strictly increasing in $q \in [0,1]$ for $s \in (0,1)$ (with $f_{2,q}(1) = \frac{1}{2}$).
+
+(iii) Since $K_q(1) = 1$, integrating $-K_q'(u) = \frac{1}{u^2 A_q(u)^{3/2}}\left(1 + \frac{3q u^2}{A_q(u)}\right)$ over $u \in [s,1]$ gives
+\[
+  K_q(s) - 1 = \int_s^1 \frac{1}{u^2 A_q(u)^{3/2}}\left(1 + \frac{3q u^2}{A_q(u)}\right) du.
+\]
+For $u \in (0,1]$ and $q \in [0,1]$, $A_q(u) = 1 - q + q u^2 \ge u^2$, so $0 \le \frac{u^2}{A_q(u)} \le 1$ and hence $1 \le 1 + \frac{3q u^2}{A_q(u)} \le 1 + 3q$, proving~\eqref{eq:energy-link}. Multiplying by $m_i m_j$ and summing over all ordered pairs $i \ne j$ (noting $\sum_{i \ne j} m_i m_j = 1 - \sum_i m_i^2$) yields~\eqref{eq:omega-energy-ub}.
+\end{proof}
+
+\subsection{Automatic zero center of mass, mass cap, and spherical reduction}\label{subsec:com}
+
+A striking structural feature of co-circular elliptic relative equilibria on $\Hy^2$ is that, unlike the Euclidean problem where vanishing center of mass is imposed as an extra hypothesis, it is \emph{automatically forced} by the equilibrium equations~\eqref{eq:hyp-eq}.
+
+\begin{lemma}[Automatic zero center of mass, mass cap, and Fourier/$D_n$ spherical reduction]\label{lem:auto-com}
+Let $n \ge 3$ and let $(m,\theta,q) \in \Delta_{n-1}^\circ \times \mathcal{C}_n \times [0,1]$ satisfy~\eqref{eq:hyp-eq}. Define the complex positions $z_j := e^{\mathrm{i}\theta_j} \in S^1 \subset \C$ and chord inertia $I(m,\theta) := \sum_{0 \le i < j \le n-1} m_i m_j (2 s_{ij})^2 = 4\sum_{i<j} m_i m_j s_{ij}^2$. Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item $\sum_{i=0}^{n-1} m_i z_i = 0$ identically; equivalently, $I(m,\theta) = 1$, $\sum_{j \ne i} m_j (4 s_{ij}^2) = 2$ for every $i$, and $\nabla_\theta I(m,\theta) = 0$.
+  \item $m_i < \frac{1}{2}$ for every $i \in \{0,\dots,n-1\}$.
+  \item Define the real $(n-1) \times n$ orthonormal Fourier basis $U$ of $\1^\perp \subset \R^n$ ($U U^\top = I_{n-1}$, $U\1 = 0$) with rows
+  \begin{equation}\label{eq:fourier-U}
+    U_{2k-2, j} := \sqrt{\frac{2}{n}}\cos\!\left(\frac{2\pi k(j+1)}{n}\right),
+    \quad
+    U_{2k-1, j} := \sqrt{\frac{2}{n}}\sin\!\left(\frac{2\pi k(j+1)}{n}\right)
+    \qquad \big(1 \le k < \tfrac{n}{2}\big),
+  \end{equation}
+  together with $U_{n-2, j} := (-1)^{j+1}/\sqrt{n}$ when $n$ is even ($j = 0,\dots,n-1$). Writing $m(z) = \frac{1}{n}\1 + U^\top z$ with $z = (x_1, y_1, \dots)^\top \in \R^{n-1}$, every solution satisfies
+  \begin{equation}\label{eq:sphere-bound}
+    \norm{z}_2^2 = \sum_{i=0}^{n-1} m_i^2 - \frac{1}{n} \;<\; \frac{1}{2} - \frac{1}{n}.
+  \end{equation}
+  Moreover, under the dihedral $D_n$-symmetry of cyclic shifts and reflections of body indices (which preserves the solution set of~\eqref{eq:hyp-eq} and $\norm{z}_2$), every solution has a $D_n$-equivalent representative lying in the fundamental sector
+  \begin{equation}\label{eq:Dn-sector}
+    x_1 \ge 0, \qquad 0 \le y_1 \le \tan\!\left(\frac{\pi}{n}\right) x_1.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For any distinct unit complex numbers $z_i = e^{\mathrm{i}\theta_i}$ and $z_j = e^{\mathrm{i}\theta_j}$, since $\mathrm{i}\cot\!\left(\frac{\theta_j - \theta_i}{2}\right) = -\frac{z_j + z_i}{z_j - z_i}$, the elementary identity
+\[
+  1 - \mathrm{i}\cot\!\left(\frac{\theta_j - \theta_i}{2}\right)
+  = 1 + \frac{z_j + z_i}{z_j - z_i}
+  = \frac{2 z_j}{z_j - z_i}
+\]
+implies $z_i\big(1 - \mathrm{i}\cot\frac{\theta_j - \theta_i}{2}\big) = \frac{2 z_i z_j}{z_j - z_i}$, which is \emph{skew-symmetric} in $(i,j)$. Multiplying the equilibrium equations $M_i - \mathrm{i} T_i = \tilde{\omega}^2$ by $m_i z_i$ and summing over $i = 0,\dots,n-1$ gives
+\[
+  \tilde{\omega}^2 \sum_{i=0}^{n-1} m_i z_i
+  = \sum_{i \ne j} m_i m_j K_q(s_{ij})\, z_i\!\left(1 - \mathrm{i}\cot\frac{\theta_j - \theta_i}{2}\right)
+  = \sum_{i \ne j} m_i m_j K_q(s_{ij})\,\frac{2 z_i z_j}{z_j - z_i}
+  = 0,
+\]
+because $m_i m_j K_q(s_{ij})$ is symmetric in $(i,j)$ while $\frac{2 z_i z_j}{z_j - z_i}$ is skew-symmetric. Since $\tilde{\omega}^2 > 0$, we conclude $\sum_{i=0}^{n-1} m_i z_i = 0$. The identities $I(m,\theta) = 1 - \abs{\sum_k m_k z_k}^2 = 1$, $\sum_{j \ne i} m_j \abs{z_j - z_i}^2 = 2$, and $\nabla_\theta I = 0$ follow immediately.
+
+(ii) From $m_i z_i = -\sum_{j \ne i} m_j z_j$ and the fact that the $n-1 \ge 2$ distinct unit vectors $\{z_j : j \ne i\}$ cannot all equal $-z_i$, the strict triangle inequality gives $m_i = \abs{\sum_{j\ne i} m_j z_j} < \sum_{j\ne i} m_j = 1 - m_i$, hence $m_i < \frac{1}{2}$.
+
+(iii) By (ii), $\sum_{i=0}^{n-1} m_i^2 < \frac{1}{2}\sum_{i=0}^{n-1} m_i = \frac{1}{2}$; since $\norm{m}_2^2 = \frac{1}{n} + \norm{z}_2^2$, subtracting $\frac{1}{n}$ gives~\eqref{eq:sphere-bound}. For the complex first Fourier mode $w_1(m) := x_1 + \mathrm{i} y_1 = \sqrt{\frac{2}{n}}\sum_{j=0}^{n-1} m_j e^{\mathrm{i} 2\pi(j+1)/n}$, cyclic index shifts rotate $w_1$ by integer multiples of $\frac{2\pi}{n}$, and the index reflection $\widetilde{m}_j = m_{(n-2-j)\bmod n}$ conjugates $w_1$, tiling $\C$ by the fundamental sector $\arg(w_1) \in [0, \frac{\pi}{n}]$ of~\eqref{eq:Dn-sector}.
+\end{proof}
+
+\subsection{Global convexity of \texorpdfstring{$F_{q,1/8}$}{F\_\{q,1/8\}}, Jensen lower bound, and Energy--Jensen exclusion}\label{subsec:energy-jensen}
+
+Define the augmented energy functional $F_{q,1/8}(m,\theta) := U_q(m,\theta) + \frac{1}{8}I(m,\theta) = \frac{1}{2} m^\top H_F(\theta,q) m$, where $H_F(\theta,q) \in \R^{n\times n}$ is the symmetric zero-diagonal matrix with off-diagonal entries
+\begin{equation}\label{eq:HF-def}
+  H_{F,ij}(\theta,q) := \widetilde{W}_q(s_{ij}) + \frac{1}{2} s_{ij}^2 \qquad (i \ne j).
+\end{equation}
+Define also the Jensen lower bound function for $m \in (-\infty, 1)$ and $q \in [0,1]$:
+\begin{equation}\label{eq:Ljensen-def}
+  L(1 - m, q) := 4\left(\frac{2(1-q)}{1-m} + \frac{q}{(1-m)^2}\right)^{-3/2}.
+\end{equation}
+
+\begin{lemma}[Convexity of $F_{q,1/8}$ and Per-Box Energy--Jensen inequality]\label{lem:energy-jensen}
+For all $n \ge 3$ and $q \in [0,1]$:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item For every $m \in \Delta_{n-1}^\circ$, the functional $F_{q,1/8}(m,\cdot)$ is convex on $\mathcal{C}_n$. Consequently, at any solution $(m,\theta_{m,q},q)$ of~\eqref{eq:hyp-eq}, $\nabla_\theta F_{q,1/8}(m,\theta_{m,q}) = 0$ and therefore
+  \begin{equation}\label{eq:2U-HF-ub}
+    2 U_q(m,\theta_{m,q}) = m^\top H_F(\theta_{m,q}, q) m - \frac{1}{4}
+    \;\le\; m^\top H_F(\hat{\theta}, q) m - \frac{1}{4}
+    \qquad \forall\,\hat{\theta} \in \mathcal{C}_n.
+  \end{equation}
+  \item Every solution $(m,\theta_{m,q},q)$ of~\eqref{eq:hyp-eq} obeys the Jensen lower bound
+  \begin{equation}\label{eq:omega-jensen-lb}
+    \tilde{\omega}^2 \;\ge\; L(1 - m_i, q) \qquad \forall\, i \in \{0,\dots,n-1\}.
+  \end{equation}
+  Moreover, $L(1 - m, q)$ is strictly decreasing and \emph{strictly convex} in $m \in (-\infty, 1)$ for every $q \in [0,1]$, and strictly increasing in $q \in [0,1]$ for every $m \in (-\infty, \frac{1}{2})$ (constant at $m = \frac{1}{2}$), with negative derivative
+  \begin{equation}\label{eq:dL-dm}
+    -\frac{\partial}{\partial m} L(1 - m, q)
+    = 12\,\frac{(1-q)(1-m)^{-2} + q(1-m)^{-3}}{\big(2(1-q)(1-m)^{-1} + q(1-m)^{-2}\big)^{5/2}} > 0.
+  \end{equation}
+  \item \emph{(Energy--Jensen exclusion.)} If for some $i \in \{0,\dots,n-1\}$ and some trial configuration $\hat{\theta} \in \mathcal{C}_n$,
+  \begin{equation}\label{eq:certE-ineq}
+    (1 + 3q)\Big(m^\top H_F(\hat{\theta}, q) m - \frac{1}{4}\Big) + \left(1 - \sum_{k=0}^{n-1} m_k^2\right)
+    \;<\; L(1 - m_i, q),
+  \end{equation}
+  then $(m,\theta_{m,q},q)$ cannot satisfy~\eqref{eq:hyp-eq}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Write $h_{q,1/8}(\theta) := \widetilde{W}_q(\sin\frac{\theta}{2}) + \frac{1}{2}\sin^2\frac{\theta}{2}$. Since $2\frac{d^2}{d\theta^2}\widetilde{W}_q(\sin\frac{\theta}{2}) = f_{2,q}(s)$ and $\frac{d^2}{d\theta^2}(\frac{1}{2}\sin^2\frac{\theta}{2}) = \frac{1}{4}(1 - 2s^2)$, we have for all $s \in (0,1]$ and $q \in [0,1]$:
+\begin{align*}
+  2 h_{q,1/8}''(\theta) &= f_{2,q}(s) + \frac{1 - 2s^2}{2}
+  \ge f_{2,0}(s) + \frac{1 - 2s^2}{2} \\
+  &= \frac{2 - s^2 + s^3 - 2s^5}{2s^3}
+  = \frac{(1-s)(2 + 2s + s^2 + 2s^3 + 2s^4)}{2s^3} \ge 0.
+\end{align*}
+Hence every pairwise term of $F_{q,1/8}(m,\cdot)$ is convex on $(0,2\pi)$, making $F_{q,1/8}(m,\cdot)$ convex on $\mathcal{C}_n$. At any equilibrium $(m,\theta_{m,q},q)$, Lemma~\ref{lem:auto-com}(i) gives $I(m,\theta_{m,q}) = 1$ and $\nabla_\theta I = 0$, so $\nabla_\theta F_{q,1/8}(m,\theta_{m,q}) = \frac{1}{2}g + \frac{1}{8}\nabla_\theta I = 0$; convexity therefore yields~\eqref{eq:2U-HF-ub}.
+
+(ii) Fix $i \in \{0,\dots,n-1\}$ and define probability weights $p_j := \frac{m_j}{1 - m_i}$ for $j \ne i$ ($\sum_{j \ne i} p_j = 1$). By Lemma~\ref{lem:auto-com}(i), $\sum_{j \ne i} p_j s_{ij}^2 = \frac{1}{2(1 - m_i)}$. Write $K_q(s) = \psi_q(s^2)$ where $\psi_q(x) := x^{-1/2}(1 - q + q x)^{-3/2} = \big[x^{1/3}(1 - q + q x)\big]^{-3/2}$ for $x \in (0,1]$. Putting $A := 1 - q + q x > 0$, direct differentiation gives $\psi_q'(x) = -\frac{1}{2}x^{-3/2}A^{-3/2} - \frac{3q}{2}x^{-1/2}A^{-5/2} < 0$ and $\psi_q''(x) = \frac{3}{4}x^{-5/2}A^{-3/2} + \frac{3q}{2}x^{-3/2}A^{-5/2} + \frac{15q^2}{4}x^{-1/2}A^{-7/2} > 0$. Thus $\psi_q$ is strictly convex on $(0,1]$, so Jensen's inequality gives
+\begin{align*}
+  \tilde{\omega}^2 = M_i = (1-m_i)\sum_{j \ne i} p_j \psi_q(s_{ij}^2)
+  &\;\ge\; (1-m_i)\psi_q\!\left(\frac{1}{2(1-m_i)}\right) \\
+  &= (1-m_i)\frac{(2(1-m_i))^{1/2}}{\big(1-q + \frac{q}{2(1-m_i)}\big)^{3/2}}
+  = L(1 - m_i, q),
+\end{align*}
+establishing~\eqref{eq:omega-jensen-lb}. To prove strict convexity of $m \mapsto L(1 - m, q)$, set $t := 1 - m > 0$, $a := \frac{2(1-q)}{t} \ge 0$, $b := \frac{q}{t^2} \ge 0$, and $g(t) := a + b > 0$. Then $L(t,q) = 4 g(t)^{-3/2}$, $t g'(t) = -(a + 2b) < 0$ (giving~\eqref{eq:dL-dm}), and $t^2 g''(t) = 2a + 6b$. Differentiating twice gives
+\[
+  \frac{\partial^2}{\partial m^2} L(1 - m, q) = \frac{\partial^2}{\partial t^2}\big(4 g(t)^{-3/2}\big)
+  = 6 g(t)^{-7/2}\left(\frac{5}{2} g'(t)^2 - g(t) g''(t)\right)
+  = \frac{6 g(t)^{-7/2}}{t^2}\left(\frac{1}{2}a^2 + 2ab + 4b^2\right) > 0,
+\]
+since $a, b \ge 0$ and $a + b > 0$. Strict monotonicity in $q \in [0,1]$ for $m < \frac{1}{2}$ ($t > \frac{1}{2}$) is immediate since $\frac{2(1-q)}{t} + \frac{q}{t^2} = \frac{2}{t} - q\frac{2t-1}{t^2}$ is strictly decreasing in $q$ when $t > \frac{1}{2}$ (and independent of $q$ at $t = \frac{1}{2}$).
+
+(iii) Combine~\eqref{eq:omega-energy-ub}, \eqref{eq:2U-HF-ub}, and~\eqref{eq:omega-jensen-lb}.
+\end{proof}
+
+\subsection{Universal angular gap bound \texorpdfstring{$\Delta_i \le \frac{2\pi}{3}$}{Delta\_i <= 2pi/3} and analytic \texorpdfstring{$n = 3$}{n = 3} uniqueness}\label{subsec:gap-n3}
+
+\begin{theorem}[Universal gap bound $\Delta_i \le \frac{2\pi}{3}$ on $\Hy^2$]\label{thm:gap-bound}
+Let $n \ge 3$ and let $(m,\theta,q) \in \Delta_{n-1}^\circ \times \mathcal{C}_n \times [0,1]$ satisfy~\eqref{eq:hyp-eq}. Then every consecutive angular gap $\Delta_i := \theta_{(i+1)\bmod n} - \theta_i$ (modulo $2\pi$) obeys
+\begin{equation}\label{eq:gap-2pi3}
+  \Delta_i \;\le\; \frac{2\pi}{3} \qquad \forall\, i \in \{0,\dots,n-1\},
+\end{equation}
+with equality $\Delta_i = \frac{2\pi}{3}$ for some $i$ if and only if $n = 3$ and $(m,\theta)$ is the equal-mass equilateral triangle.
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that some consecutive gap satisfies $\Delta \ge \frac{2\pi}{3}$. By rotational invariance, place the two endpoints of this gap symmetrically at $\theta_- := -\frac{\Delta}{2}$ and $\theta_+ := +\frac{\Delta}{2}$ (with masses $m_-, m_+ > 0$), so that every other body $k \notin \{-,+\}$ lies at an angle $u_k \in (\frac{\Delta}{2}, 2\pi - \frac{\Delta}{2})$. Notice first that $\Delta < \pi$: otherwise all bodies lie in the closed semicircle $[\frac{\pi}{2}, \frac{3\pi}{2}]$ with at least one body strictly inside $(\frac{\pi}{2}, \frac{3\pi}{2})$, making $\sum_j m_j \cos\theta_j < 0$ and contradicting Lemma~\ref{lem:auto-com}(i). Thus $a := \frac{\Delta}{2} \in [\frac{\pi}{3}, \frac{\pi}{2})$, so $\cos a > 0$ and $T_q(\Delta) = T_q(2a) > 0$.
+
+By definition, $T_- = m_+ T_q(\Delta) + \sum_{k \notin \{-,+\}} m_k T_q(u_k + a) = 0$ and $T_+ = -m_- T_q(\Delta) + \sum_{k \notin \{-,+\}} m_k T_q(u_k - a) = 0$. Forming the linear combination of $T_+ - T_- = 0$ and the horizontal center-of-mass equation $\sum_{j=0}^{n-1} m_j \cos\theta_j = 0$,
+\[
+  0 = \frac{T_+ - T_-}{T_q(\Delta)} + \frac{1}{\cos a}\sum_{j=0}^{n-1} m_j \cos\theta_j,
+\]
+we compute the coefficient of each mass:
+\begin{itemize}[leftmargin=2em, itemsep=1pt]
+  \item coefficient of $m_-$: $\frac{-T_q(\Delta)}{T_q(\Delta)} + \frac{\cos(-a)}{\cos a} = -1 + 1 = 0$;
+  \item coefficient of $m_+$: $\frac{-T_q(\Delta)}{T_q(\Delta)} + \frac{\cos a}{\cos a} = -1 + 1 = 0$;
+  \item coefficient of $m_k$ ($k \notin \{-,+\}$):
+  \begin{equation}\label{eq:Bq-def}
+    B_q(u_k; \Delta) := \frac{T_q(u_k - a) - T_q(u_k + a)}{T_q(2a)} + \frac{\cos u_k}{\cos a}.
+  \end{equation}
+\end{itemize}
+Hence $\sum_{k \notin \{-,+\}} m_k B_q(u_k; \Delta) = 0$. We now prove in two elementary steps that $B_q(u; 2a) \ge 0$ for all $q \in [0,1]$, $a \in [\frac{\pi}{3}, \frac{\pi}{2})$, and $u \in (a, 2\pi - a)$, with equality if and only if $a = \frac{\pi}{3}$ and $u = \pi$. Because $T_q(2\pi - \phi) = -T_q(\phi)$ and $\cos(2\pi - u) = \cos u$, we have $B_q(2\pi - u; 2a) = B_q(u; 2a)$, so it suffices to consider $u \in (a, \pi]$. Set $\alpha := \frac{u - a}{2} \in (0, \frac{\pi - a}{2}]$ and $\beta := \frac{u + a}{2} \in (a, \frac{\pi + a}{2}]$, so $\beta - \alpha = a$ and $\alpha + \beta = u$.
+
+\emph{Step 1: Monotonicity in $q$ ($\partial_q B_q(u; 2a) \ge 0$).} Using $\frac{\partial}{\partial q}\ln\frac{A_q(s_0)}{A_q(s)} = \frac{s_0^2 - s^2}{A_q(s_0) A_q(s)}$, we compute
+\[
+  \frac{\partial}{\partial q}\left(\frac{T_q(2\alpha) - T_q(2\beta)}{T_q(2a)}\right)
+  = \frac{3}{2 A_q(\sin a) T_q(2a)}
+  \left[T_q(2\alpha)\frac{\sin^2 a - \sin^2\alpha}{A_q(\sin\alpha)} - T_q(2\beta)\frac{\sin^2 a - \sin^2\beta}{A_q(\sin\beta)}\right].
+\]
+Since $u \le \pi$ and $a \ge \frac{\pi}{3}$, we have $0 < \alpha \le \frac{\pi - a}{2} \le \frac{\pi}{3} \le a < \frac{\pi}{2}$, so $T_q(2\alpha) > 0$ and $\sin^2 a - \sin^2\alpha \ge 0$.
+\begin{itemize}[leftmargin=2em]
+  \item If $\beta \le \frac{\pi}{2}$, then $T_q(2\beta) \ge 0$ and $a < \beta \le \frac{\pi}{2} \implies \sin^2 a - \sin^2\beta < 0$, so both terms in brackets are non-negative.
+  \item If $\beta > \frac{\pi}{2}$, put $\gamma := \pi - \beta \in [\frac{\pi-a}{2}, \frac{\pi}{2})$, so $-T_q(2\beta) = +T_q(2\gamma) > 0$, $\sin\beta = \sin\gamma$, and $\alpha + \gamma = \pi - a$. If $\gamma \le a$, both bracketed terms are again non-negative. If $\gamma > a$, then $\alpha < a < \gamma < \frac{\pi}{2}$, whence $T_q(2\alpha) > T_q(2\gamma) > 0$ and $A_q(\sin\alpha)^{-1} \ge A_q(\sin\gamma)^{-1} > 0$ (equality at $q = 0$). Moreover, using $\sin^2\alpha + \sin^2\gamma = 1 - \cos(\gamma+\alpha)\cos(\gamma-\alpha) = 1 + \cos a\cos(\gamma-\alpha)$ and $\cos a \in (0,\frac{1}{2}]$,
+  \[
+    (\sin^2 a - \sin^2\alpha) - (\sin^2\gamma - \sin^2 a)
+    = 1 - 2\cos^2 a - \cos a\cos(\gamma - \alpha)
+    \ge (1 - 2\cos a)(1 + \cos a) \ge 0.
+  \]
+  Multiplying these three positive inequalities gives $T_q(2\alpha)\frac{\sin^2 a - \sin^2\alpha}{A_q(\sin\alpha)} > T_q(2\gamma)\frac{\sin^2\gamma - \sin^2 a}{A_q(\sin\gamma)}$, so $\partial_q B_q > 0$.
+\end{itemize}
+Hence $B_q(u; 2a) \ge B_0(u; 2a)$ for all $q \in [0,1]$.
+
+\emph{Step 2: Exact positivity of $B_0(u; 2a)$.} Put $x := \cos a \in (0, \frac{1}{2}]$ and $y := \cos u \in [-1, x)$. Using the elementary identities $\cos\alpha\sin^2\beta - \cos\beta\sin^2\alpha = (\cos\alpha - \cos\beta)(1 + \cos\alpha\cos\beta)$, $\cos\alpha - \cos\beta = 2\sin\frac{u}{2}\sin\frac{a}{2} = \sqrt{(1-x)(1-y)}$, $\cos\alpha\cos\beta = \frac{x+y}{2}$, and $\sin\alpha\sin\beta = \frac{x-y}{2}$, we obtain
+\[
+  \cos a \cdot B_0(u; 2a)
+  = \sin^2 a\!\left(\frac{\cos\alpha}{\sin^2\alpha} - \frac{\cos\beta}{\sin^2\beta}\right) + \cos u
+  = \frac{2(1 - x^2)\sqrt{(1-x)(1-y)}\,(2 + x + y)}{(x - y)^2} + y.
+\]
+If $y \ge 0$, every term is strictly positive. If $y = -t$ with $t \in (0,1]$, the ratio of the positive term to $t$ factors as
+\[
+  \frac{2(1 - x^2)\sqrt{(1-x)(1+t)}\,(2 + x - t)}{t(x+t)^2}
+  = 2(1 - x^2)\sqrt{1-x} \cdot \left(\frac{2(1+x)}{x+t} - 1\right) \cdot \sqrt{\frac{1}{t^2} + \frac{1}{t}} \cdot \frac{1}{x+t}.
+\]
+Each of the three $t$-dependent factors is strictly decreasing on $t \in (0,1]$, so the ratio attains its unique minimum over $t \in (0,1]$ at $t = 1$ ($u = \pi$), where $(1+x)^2$ cancels identically to leave
+\[
+  \frac{2(1-x^2)\sqrt{2(1-x)}\,(1+x)}{(1+x)^2} = 2\sqrt{2}\,(1-x)^{3/2} \;\ge\; 2\sqrt{2}\left(\frac{1}{2}\right)^{3/2} = 1,
+\]
+with equality if and only if $x = \frac{1}{2}$ ($\Delta = \frac{2\pi}{3}$) and $t = 1$ ($u = \pi$).
+
+Returning to $\sum_{k \notin \{-,+\}} m_k B_q(u_k; \Delta) = 0$ with $m_k > 0$, we conclude that $\Delta > \frac{2\pi}{3}$ is impossible, and $\Delta = \frac{2\pi}{3}$ forces every $u_k = \pi$, so there can be only one remaining body ($n = 3$) forming the equilateral triangle $\theta = (\frac{2\pi}{3}, \frac{4\pi}{3}, 2\pi)$. The radial equations $M_i = \tilde{\omega}^2$ at the equilateral triangle read $(1 - m_i) K_q(\frac{\sqrt{3}}{2}) = \tilde{\omega}^2$, forcing $m_0 = m_1 = m_2 = \frac{1}{3}$.
+\end{proof}
+
+\begin{corollary}[Purely analytic full-radius uniqueness on $\Hy^2$ for $n = 3$]\label{cor:hyp-n3}
+For $n = 3$ and every $R \in (0,\infty)$ ($q \in [0,1]$), the equal-mass equilateral triangle is the unique co-circular elliptic relative equilibrium on $\Hy^2$.
+\end{corollary}
+
+\begin{proof}
+Since $\Delta_0 + \Delta_1 + \Delta_2 = 2\pi$, at least one gap satisfies $\Delta_i \ge \frac{2\pi}{3}$. By Theorem~\ref{thm:gap-bound}, $\Delta_i = \frac{2\pi}{3}$ and the configuration must be the equal-mass equilateral triangle.
+\end{proof}
+
+\subsection{Exact all-\texorpdfstring{$n$}{n} dipole/antipodal local rigidity and positive-curvature contrast on \texorpdfstring{$\Sp^2$}{S2}}\label{subsec:local-and-S2}
+
+At the equal-mass regular $n$-gon ($m = \frac{1}{n}\1$, $\theta_j = \frac{2\pi(j+1)}{n}$), the reduced radial map $M_{\mathrm{red}}(m, q) := M(m, \theta_{m,q}, q)$ has Jacobian $D_m M_{\mathrm{red}} = D_m M - C H_\theta^+ B$, where all four matrices are circulant. On the $k$-th real Fourier mode ($1 \le k \le \lfloor n/2 \rfloor$, $\phi_r := \frac{\pi r}{n}$, $s_r := \sin\phi_r$, $c_r := \cos\phi_r$), $D_m M_{\mathrm{red}}$ acts as multiplication by the real eigenvalue
+\begin{equation}\label{eq:reg-lam-k}
+  \lambda_k(n,q) := d_k - \frac{c_k b_k}{h_k},
+\end{equation}
+where $d_k = \sum_{r=1}^{n-1} K_q(s_r)\cos(2k\phi_r)$, $b_k = \frac{1}{n}\sum_{r=1}^{n-1} T_q(2\phi_r)\sin(2k\phi_r)$, $h_k = \frac{2}{n^2}\sum_{r=1}^{n-1} f_{2,q}(s_r)\sin^2(k\phi_r) > 0$, and $c_k = \frac{1}{2n}\sum_{r=1}^{n-1}\big(1 + \frac{3q s_r^2}{A_q(s_r)}\big)T_q(2\phi_r)\sin(2k\phi_r)$.
+
+\begin{proposition}[Exact dipole and antipodal local rigidity for all $n \ge 3$ and $q \in {[0,1]}$]\label{prop:dipole-rigidity}
+For every $n \ge 3$ and every $q \in [0,1]$:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item Setting $X := \sum_{r=1}^{n-1} K_q(s_r)$, $Y := \sum_{r=1}^{n-1} s_r^2 K_q(s_r) \in (0,X)$, and $Z := \sum_{r=1}^{n-1} \frac{3q s_r^2(1-s_r^2)}{A_q(s_r)}K_q(s_r) \ge 0$, the dipole ($k = 1$) eigenvalue satisfies the exact closed-form identity
+  \begin{equation}\label{eq:lam1-exact}
+    \lambda_1(n,q) = -\frac{X(Y + Z)}{2X - Y + Z} \;<\; 0.
+  \end{equation}
+  \item If $n$ is even, the antipodal ($k = n/2$) eigenvalue satisfies $b_{n/2} = c_{n/2} = 0$ and $\lambda_{n/2}(n,q) = d_{n/2} = \sum_{r=1}^{n-1}(-1)^r K_q(s_r) < 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) At $k = 1$, $\cos(2\phi_r) = 1 - 2s_r^2$ and $\sin(2\phi_r) = 2 s_r c_r$, so $T_q(2\phi_r)\sin(2\phi_r) = 2 c_r^2 K_q(s_r) = 2(1-s_r^2)K_q(s_r)$ and $2 f_{2,q}(s_r)s_r^2 = (2 - s_r^2)K_q(s_r) + \frac{3q s_r^2(1-s_r^2)}{A_q(s_r)}K_q(s_r)$. Summing over $r = 1,\dots,n-1$ gives $d_1 = X - 2Y$, $n b_1 = 2(X-Y)$, $n c_1 = X - Y + Z$, and $n^2 h_1 = 2X - Y + Z$. Therefore
+\[
+  d_1(n^2 h_1) - (n c_1)(n b_1)
+  = (X - 2Y)(2X - Y + Z) - 2(X - Y)(X - Y + Z)
+  = -X(Y + Z) < 0,
+\]
+yielding~\eqref{eq:lam1-exact}. (ii) For even $n = 2\ell$ and $k = \ell$, $\sin(\pi r) = 0$ gives $b_\ell = c_\ell = 0$. Since $r \mapsto K_q(\sin\frac{\pi r}{n})$ is strictly decreasing on $r = 1,\dots,\ell$ and symmetric under $r \leftrightarrow n - r$, pairing $r$ with $n - r$ for $1 \le r \le \ell - 1$ yields
+\[
+  d_\ell = 2\sum_{r=1}^{\ell-1}(-1)^r K_q(s_r) + (-1)^\ell K_q(s_\ell) < 0,
+\]
+as grouping consecutive pairs leaves $-K_q(s_\ell) < 0$ when $\ell$ is odd and $-(2K_q(s_{\ell-1}) - K_q(s_\ell)) < 0$ when $\ell$ is even.
+\end{proof}
+
+\begin{proposition}[Closed-form rigidity breaking on $\Sp^2$ at $n = 3$]\label{prop:S2-break}
+On the unit sphere $\Sp^2$ ($\kappa = +1$, potential $\sum_{i<j} m_i m_j \cot d_{ij}$), a co-circular elliptic relative equilibrium on a latitude circle of radius $\rho = \sin R \in (0,1)$ obeys~\eqref{eq:hyp-eq} with $A_q(s)$ replaced by $1 - \rho^2 s^2$ (corresponding to $q = -\rho^2/(1-\rho^2) < 0$). Placing masses $(m_0, m_1, m_2)$ with $m_0 = m_1$ and $m_2 = 1 - 2m_0 > 0$ at $(\theta_0, \theta_1, \theta_2) = (-a, a, \pi)$ ($a \in (0, \frac{\pi}{2})$) yields a non-regular isosceles relative equilibrium if and only if $w := \sin^2(a/2) \in (0, \frac{1}{2}) \setminus \{\frac{1}{4}\}$ satisfies
+\begin{equation}\label{eq:S2-quad}
+  4\rho^2 w^2 - 3\rho^2 w + 1 - \rho^2 = 0,
+  \qquad\text{with}\qquad
+  \frac{m_2}{m_0} = 2\cos a = 2(1 - 2w).
+\end{equation}
+Consequently (consistent with Diacu~\cite{Diacu2015}, Theorems~3--4; see also~\cite{Zhu2014}), the exact number of strictly positive-mass non-regular isosceles equilibria on the latitude circle of radius $\rho \in (0,1)$ is:
+\begin{itemize}[leftmargin=2em, itemsep=1pt, topsep=2pt]
+  \item $0$ for $\rho \in (0, \frac{4}{5})$ and at the critical value $\rho = \sqrt{\frac{2}{3}}$ (where the two roots $w = \frac{1}{4}$ and $w = \frac{1}{2}$ correspond to the regular equilateral triangle and zero mass $m_2 = 0$, respectively);
+  \item $1$ at the saddle-node threshold $\rho = \frac{4}{5}$ (double root $w = \frac{3}{8}$, $\cos a = \frac{1}{4}$, $m_2/m_0 = \frac{1}{2}$);
+  \item $2$ for $\rho \in (\frac{4}{5}, \sqrt{\frac{2}{3}})$, given by $w_\pm = \frac{3\rho \pm \sqrt{25\rho^2 - 16}}{8\rho} \in (\frac{1}{4}, \frac{1}{2})$;
+  \item $1$ for $\rho \in (\sqrt{\frac{2}{3}}, 1)$, given by $w_- \in (0, \frac{1}{4})$ (while $w_+ > \frac{1}{2}$ violates $m_2 > 0$).
+\end{itemize}
+In particular, at $\rho = \frac{9}{10} \in (\sqrt{\frac{2}{3}}, 1)$,
+\begin{equation}\label{eq:S2-exact-09}
+  \cos a = \frac{9 + 5\sqrt{17}}{36} \approx 0.822654,
+  \qquad
+  \frac{m_2}{m_0} = \frac{9 + 5\sqrt{17}}{18} \approx 1.645307
+\end{equation}
+($a \approx 0.604733648454\,\mathrm{rad}$) gives an exact non-regular isosceles relative equilibrium on $\Sp^2$.
+\end{proposition}
+
+\begin{proof}
+At $(\theta_0, \theta_1, \theta_2) = (-a, a, \pi)$ with $m_0 = m_1$, the half-angle sines are $s_{01} = \sin a$ and $s_{02} = s_{12} = \cos(a/2)$, with $K_{\Sp^2}(s) = s^{-1}(1 - \rho^2 s^2)^{-3/2}$ and $T_{\Sp^2}(2\phi) = \cot\phi\, K_{\Sp^2}(\sin\phi)$. By symmetry, $T_2 = 0$ and $M_0 = M_1$ hold automatically; tangential balance $T_1 = 0$ reads $m_2/m_0 = T_{\Sp^2}(2a)/T_{\Sp^2}(\pi - a) = \frac{\cos a}{1 - \cos a}\frac{K_{\Sp^2}(\sin a)}{K_{\Sp^2}(\cos(a/2))}$, while radial balance $M_0 = M_2$ reads $m_2/m_0 = 2 - \frac{K_{\Sp^2}(\sin a)}{K_{\Sp^2}(\cos(a/2))}$. Put $w := \sin^2(a/2) \in (0,\frac{1}{2})$ (so $1 - \cos a = 2w$, $\cos a = 1 - 2w > 0$, $\cos^2(a/2) = 1 - w$, and $\sin^2 a = 4w(1-w)$). Equating the two expressions for $m_2/m_0$ gives $\frac{1}{2w}\frac{K_{\Sp^2}(\sin a)}{K_{\Sp^2}(\cos(a/2))} = 2$, i.e.,
+\[
+  \frac{K_{\Sp^2}(\sin a)}{K_{\Sp^2}(\cos(a/2))} = 4w,
+  \qquad\text{whence}\qquad
+  \frac{m_2}{m_0} = 2(1 - 2w) = 2\cos a > 0
+\]
+(which automatically enforces the zero-center-of-mass condition $2m_0\cos a - m_2 = 0$). Substituting $K_{\Sp^2}(\sin a) / K_{\Sp^2}(\cos(a/2)) = \frac{1}{2\sqrt{w}}\big(\frac{1 - \rho^2(1-w)}{1 - 4\rho^2 w(1-w)}\big)^{3/2}$ into $\frac{K_{\Sp^2}(\sin a)}{K_{\Sp^2}(\cos(a/2))} = 4w$, raising both sides to the $2/3$ power, and clearing denominators yields the exact cubic factorization
+\[
+  1 - \rho^2(1 - w) - 4w\big(1 - 4\rho^2 w(1-w)\big)
+  = -(4w - 1)\big(4\rho^2 w^2 - 3\rho^2 w + 1 - \rho^2\big) = 0.
+\]
+The root $w = \frac{1}{4}$ is the regular equilateral triangle $a = \frac{\pi}{3}$. Setting $P_\rho(w) := 4\rho^2 w^2 - 3\rho^2 w + 1 - \rho^2$, we have discriminant $\rho^2(25\rho^2 - 16)$, axis of symmetry $w = \frac{3}{8}$ with $P_\rho(\frac{3}{8}) = 1 - \frac{25}{16}\rho^2$, and exact values
+\[
+  P_\rho(0) = 1 - \rho^2 > 0,
+  \qquad
+  P_\rho\!\left(\frac{1}{4}\right) = P_\rho\!\left(\frac{1}{2}\right) = 1 - \frac{3}{2}\rho^2,
+  \qquad
+  P_\rho(1) = 1 > 0.
+\]
+Checking the signs across $\rho \in (0,1)$ immediately yields the complete five-regime classification above (in particular, at $\rho = \frac{4}{5}$, $P_{4/5}(w) = \frac{64}{25}(w - \frac{3}{8})^2$, while at $\rho = \sqrt{\frac{2}{3}}$, $P_{\sqrt{2/3}}(w) = \frac{8}{3}(w - \frac{1}{4})(w - \frac{1}{2})$ has no roots in $(0,\frac{1}{2})\setminus\{\frac{1}{4}\}$), as well as the closed-form root~\eqref{eq:S2-exact-09} at $\rho = \frac{9}{10}$ (independently cross-checked in $256$-bit GNU~MPFR in \texttt{verify\_hyp\_boost.cpp}).
+\end{proof}
+
+\section{Shared Certified Angle-Locking Framework}\label{sec:angle-lock}
+
+Throughout Sections~\ref{sec:angle-lock}--\ref{sec:euc7}, closed real intervals are denoted $X = [\underline{X}, \overline{X}]$, with midpoint $\operatorname{mid}(X) := \frac{1}{2}(\underline{X} + \overline{X})$, radius $\operatorname{rad}(X) := \frac{1}{2}(\overline{X} - \underline{X})$, and magnitude $\abs{X}_{\max} := \max(\abs{\underline{X}}, \abs{\overline{X}})$. Both computer-assisted proofs in Sections~\ref{sec:hyp-cap} and~\ref{sec:euc7} require rigorous, $O(h^2)$-tight interval enclosures of the unique equilibrium angles $\theta_{m(z),q} \in \mathcal{C}_n$ uniformly across a parameter box $Z \times Q \subset \R^{n-1} \times [0,1]$ (with $Q = \{0\}$ fixed in the Euclidean case). Given any heuristic float candidate midpoint $\hat{\theta}_{\mathrm{mid}} \in \mathcal{C}_n$ and sensitivity matrices $K_z \in \R^{n \times (n-1)}$, $K_q \in \R^n$ (with last row zero), define the affine predictor
+\begin{equation}\label{eq:affine-pred}
+  \hat{\theta}(z,q) := \hat{\theta}_{\mathrm{mid}} + K_z(z - z_{\mathrm{mid}}) + K_q(q - q_{\mathrm{mid}}),
+  \qquad
+  \hat{\phi}_{ij}(z,q) := \frac{\hat{\theta}_j(z,q) - \hat{\theta}_i(z,q)}{2}.
+\end{equation}
+To enclose the tangential gradient $G_i(z,q) := m_i(z)\, T_i(m(z), \hat{\theta}(z,q), q) \in \1^\perp$ without common-factor mass wrapping bloat when some $m_i$ is small, we factor out $m_i(z)$ and expand $T_i(z,q) = \sum_{j \ne i} m_j(z)\, T_q(2\hat{\phi}_{ij}(z,q))$ about $(z_{\mathrm{mid}}, q_{\mathrm{mid}})$ to second order via the exact edgewise Taylor expansion with Lagrange remainder. Writing $\delta x := (\delta z, \delta q)^\top \in \R^n$, $\delta m_j = \sum_{a=0}^{n-2} U_{aj}\delta z_a$, $\phi_0 := \hat{\phi}_{ij}(z_{\mathrm{mid}}, q_{\mathrm{mid}})$, and $\Delta\phi_{ij} := \hat{\phi}_{ij}(z,q) - \phi_0 = \sum_{a=0}^{n-1} d_{ij,a}\delta x_a$ (where $d_{ij,a} = \frac{1}{2}(K_{z,ja}-K_{z,ia})$ for $a < n-1$ and $d_{ij,n-1} = \frac{1}{2}(K_{q,j}-K_{q,i})$), differentiating $T_q(2\phi) = \cos\phi\, \sin^{-2}\phi\, A_q(\sin\phi)^{-3/2}$ yields ($s := \sin\phi$, $A := A_q(s)$):
+\begin{align}
+  \partial_\phi T_q(2\phi) &= -2 f_{2,q}(s), \qquad
+  \partial_q T_q(2\phi) = \frac{3}{2}\frac{\cos^3\phi}{s^2 A^{5/2}}, \label{eq:T-d1} \\
+  \partial_{\phi\phi} T_q(2\phi) &= \cos\phi\left(\frac{6 - s^2}{s^4 A^{3/2}} + \frac{9q}{s^2 A^{5/2}} + \frac{15q^2(1-s^2)}{A^{7/2}}\right), \label{eq:T-dpp} \\
+  \partial_{\phi q} T_q(2\phi) &= -\frac{3}{2}(1-s^2)\left(\frac{2 + s^2}{s^3 A^{5/2}} + \frac{5q(1-s^2)}{s A^{7/2}}\right), \qquad
+  \partial_{qq} T_q(2\phi) = \frac{15}{4}\frac{\cos^5\phi}{s^2 A^{7/2}}. \label{eq:T-dpq-dqq}
+\end{align}
+Because every bracketed positive factor in~\eqref{eq:T-dpp} and~\eqref{eq:T-dpq-dqq} is strictly decreasing in $s \in (0,1]$ and strictly increasing in $q \in [0,1]$ for $s \in (0,1)$ (and constant at $s = 1$), all three second derivatives admit tight monotone interval enclosures over $\Phi_{ij} \times Q$. Substituting $T_q(2\hat{\phi}_{ij}) = T_{q_0}(2\phi_0) + T_{\phi,0}\Delta\phi_{ij} + T_{q,0}\delta q + R_0 + (R_{\mathrm{true}} - R_0)$ (where $R_0 := \frac{1}{2} T_{\phi\phi,0}\Delta\phi_{ij}^2 + T_{\phi q,0}\Delta\phi_{ij}\delta q + \frac{1}{2} T_{qq,0}\delta q^2$ and $R_{\mathrm{true}}$ evaluates the same quadratic form at an intermediate point $\xi \in \Phi_{ij} \times Q$) into $m_j(z)\, T_q(2\hat{\phi}_{ij}) = (m_{\mathrm{mid},j} + \delta m_j) T_q(2\hat{\phi}_{ij})$ and summing over $j \ne i$ yields the exact decomposition
+\begin{equation}\label{eq:factored-Taylor2}
+  T_i(z,q) \;\in\; T_i(z_{\mathrm{mid}},q_{\mathrm{mid}})
+    + \sum_{a=0}^{n-1} c_{i,a}^{(1)}\,\delta x_a
+    + \sum_{0 \le a \le b \le n-1} Q_{2,i,ab}\,\delta x_a \delta x_b
+    + \mathrm{Rem}_{3,i},
+\end{equation}
+where: (a) the first-order midpoint coefficients $c_{i,a}^{(1)}$ cancel to $\approx 10^{-15}$ by construction of $(K_z, K_q)$; (b) the exact midpoint quadratic coefficients $Q_{2,i,ab}$ (combining $\delta m_j(T_{\phi,0}\Delta\phi_{ij} + T_{q,0}\delta q)$ and $m_{\mathrm{mid},j} R_0$) are summed across all $j \ne i$ before multiplying by $\delta x_a \delta x_b$, capturing inter-edge curvature cancellation; and (c) $\mathrm{Rem}_{3,i} := \sum_{j \ne i} \pm\big(m_{\mathrm{mid},j}(R_{\mathrm{true}} - R_0) + \delta m_j R_{\mathrm{true}}\big)$ is a pure $O(h^3)$ Lagrange remainder. Multiplying~\eqref{eq:factored-Taylor2} by $M_i(Z)$ gives an $O(h^2)$-tight enclosure of $G_i(z,q)$ (eliminating a $>20\times$ wrapping overestimation of first-order MVT on interior $6$D boxes for $\Hy^2$, while for Euclidean $n = 7$ at fixed $q = 0$ the simpler first-order MVT enclosure already suffices). We pair~\eqref{eq:factored-Taylor2} with two exact strong-convexity ball-locking criteria.
+
+\begin{proposition}[Normalized graph-Laplacian rank-$1$ shift Cholesky angle locking]\label{prop:norm-lap-lock}
+Let $Z \times Q \subset \R^{n-1} \times [0,1]$ satisfy $m_j(z) > 0$ and $\hat{\theta}(z,q) \in \mathcal{C}_n$ on $Z \times Q$. Fix positive real weights $d_0^2, \dots, d_{n-1}^2 > 0$ and set $D := \diag(d_0,\dots,d_{n-1})$. Suppose:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item $\norm{D^{-1} G(z,q)}_2 = \left(\sum_{i=0}^{n-1} G_i(z,q)^2 / d_i^2\right)^{1/2} \le g_{D,\mathrm{hi}}$ for all $(z,q) \in Z \times Q$;
+  \item there exist $\rho_D > 0$ and $\alpha_D \in (0,1)$ with $g_{D,\mathrm{hi}} < \alpha_D \rho_D$ such that, setting $\delta\theta_{ij} := \rho_D\sqrt{d_i^{-2} + d_j^{-2}}$, every padded half-angle interval $\Phi_{ij}^{\rho_D}(z,q) := [\hat{\phi}_{ij}(z,q) - \frac{1}{2}\delta\theta_{ij},\; \hat{\phi}_{ij}(z,q) + \frac{1}{2}\delta\theta_{ij}]$ lies strictly inside $(0,\pi)$;
+  \item defining positive lower edge weights $W_{ij}^{\mathrm{lo}} \le \min_{Z \times Q,\, \phi \in \Phi_{ij}^{\rho_D}} m_i(z) m_j(z) f_{2,q}(\sin\phi)$ and the symmetric graph Laplacian $H^{\mathrm{lo}} := \sum_{i<j} W_{ij}^{\mathrm{lo}}(e_i - e_j)(e_i - e_j)^\top$, the rank-$1$ shifted $n \times n$ matrix
+  \begin{equation}\label{eq:norm-lap-mat}
+    M_{\mathrm{shift}} := H^{\mathrm{lo}} + \frac{1}{\sum_{k=0}^{n-1} d_k^2}\, (d^2)(d^2)^\top - \alpha_D D^2 \;\succ\; 0
+  \end{equation}
+  is strictly positive definite (certified by outward-rounded interval Cholesky factorization with strictly positive diagonal pivots).
+\end{enumerate}
+Then for every $(z,q) \in Z \times Q$, the unique shift representative $\tilde{\theta}_{m,q} := \theta_{m,q} + c\1$ satisfying $\sum_{i=0}^{n-1} d_i^2 (\tilde{\theta}_{m,q,i} - \hat{\theta}_i) = 0$ obeys $\norm{D(\tilde{\theta}_{m,q} - \hat{\theta}(z,q))}_2 < \rho_D$, and hence every pairwise arc satisfies
+\begin{equation}\label{eq:pair-arc-lock}
+  \abs{\big(\theta_{m,q,j} - \theta_{m,q,i}\big) - \big(\hat{\theta}_j(z,q) - \hat{\theta}_i(z,q)\big)} < \delta\theta_{ij} = \rho_D\sqrt{d_i^{-2} + d_j^{-2}}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix $(z,q) \in Z \times Q$ and consider the weighted ball $B_D := \{\theta \in \R^n : \sum_i d_i^2(\theta_i - \hat{\theta}_i) = 0,\; \norm{D(\theta - \hat{\theta})}_2 \le \rho_D\}$. For any $\theta \in B_D$, putting $v := \theta - \hat{\theta}$ and applying Cauchy--Schwarz yields $\abs{v_j - v_i} = \abs{\frac{d_j v_j}{d_j} - \frac{d_i v_i}{d_i}} \le \norm{Dv}_2\sqrt{d_i^{-2} + d_j^{-2}} \le \delta\theta_{ij}$, so $\frac{1}{2}(\theta_j - \theta_i) \in \Phi_{ij}^{\rho_D} \subset (0,\pi)$ and $B_D \subset \widetilde{\mathcal{C}}_n$. By Loewner monotonicity of graph Laplacians, $H_\theta(m,\theta,q) \succeq H^{\mathrm{lo}}$ everywhere on $B_D$. For any $u \in \R^n \setminus \{0\}$ with $\sum_i d_i^2 u_i = 0$, we have $(d^2)^\top u = 0$, so~\eqref{eq:norm-lap-mat} gives $u^\top H_\theta u \ge u^\top H^{\mathrm{lo}} u = u^\top M_{\mathrm{shift}} u + \alpha_D\norm{Du}_2^2 > \alpha_D\norm{Du}_2^2$.
+
+Suppose for contradiction that $r := \norm{D(\tilde{\theta}_{m,q} - \hat{\theta})}_2 \ge \rho_D$. Put $u := (\tilde{\theta}_{m,q} - \hat{\theta})/r$ (so $\sum_i d_i^2 u_i = 0$, $\norm{Du}_2 = 1$) and $h(t) := 2 U_q(m, \hat{\theta} + t u)$ on $[0,r]$. By strict convexity of $U_q$ on the slice $\sum_i d_i^2(\theta_i - \hat{\theta}_i) = 0$ and optimality at $t = r$, $h'(\rho_D) \le h'(r) = 0$. On the other hand, $\hat{\theta} + t u \in B_D$ for $t \in [0,\rho_D]$ gives $h''(t) = u^\top H_\theta u > \alpha_D$, while $\abs{h'(0)} = \abs{(Du)^\top(D^{-1} G)} \le \norm{Du}_2\norm{D^{-1} G}_2 \le g_{D,\mathrm{hi}}$. Thus $h'(\rho_D) = h'(0) + \int_0^{\rho_D} h''(t)\,dt > -g_{D,\mathrm{hi}} + \alpha_D \rho_D > 0$, a contradiction. Hence $\norm{D(\tilde{\theta}_{m,q} - \hat{\theta})}_2 < \rho_D$, and~\eqref{eq:pair-arc-lock} follows by Cauchy--Schwarz.
+\end{proof}
+
+Choosing $d_i^2$ as the estimated vertex degree of $H_\theta$ completely removes mass-ratio ill-conditioning when some $m_i$ is small while preserving the full unpinned $\1^\perp$ algebraic connectivity. We also record the unscaled circulant DFT lower bound (used for the spectral scalar $\alpha_{\mathrm{lo}}$ in Certificate~O of Section~\ref{sec:hyp-cap} and throughout the Euclidean $n = 7$ proof of Section~\ref{sec:euc7}):
+
+\begin{proposition}[Circulant DFT strong-convexity bound]\label{prop:circ-lock}
+For any $n \ge 3$, any $(m,\theta,q) \in \Delta_{n-1}^\circ \times \widetilde{\mathcal{C}}_n \times [0,1]$ with $\phi_{ij} = \frac{1}{2}(\theta_j - \theta_i)$, and any positive numbers $w_s > 0$ ($1 \le s \le \lfloor n/2 \rfloor$) satisfying $m_i m_j f_{2,q}(\sin\phi_{ij}) \ge w_s$ whenever $\min(j-i, n-(j-i)) = s$, the Hessian $H_\theta(m,\theta,q) = 2 D_\theta^2 U_q(m,\theta)$ satisfies $H_\theta|_{\1^\perp} \succeq \alpha_{\mathrm{lo}} I_{\1^\perp}$, where
+\begin{equation}\label{eq:circ-alpha-lo}
+  \alpha_{\mathrm{lo}} := \min_{1 \le k \le \lfloor n/2 \rfloor} \sum_{s=1}^{\lfloor n/2 \rfloor} c_{k,s}^{(n)}\, w_s,
+  \qquad
+  c_{k,s}^{(n)} :=
+  \begin{cases}
+    2\sin^2\!\left(\frac{\pi k s}{n}\right), & 2s = n, \\
+    4\sin^2\!\left(\frac{\pi k s}{n}\right), & 2s < n.
+  \end{cases}
+\end{equation}
+In particular, setting $d_i^2 \equiv 1$ in Proposition~\ref{prop:norm-lap-lock} (with $\delta\theta_{ij} = \sqrt{2}\,\rho$): if for every $(z,q) \in Z \times Q$ the predicted gradient obeys $\norm{G(z,q)}_2 \le g_{\mathrm{hi}} < \alpha_{\mathrm{lo}}\,\rho$ while $\Phi_{ij}^\rho(z,q) \subset (0,\pi)$ and $m_i(z) m_j(z) f_{2,q}(\sin\phi) \ge w_s$ hold uniformly for all $\phi \in \Phi_{ij}^\rho(z,q)$ (hence throughout the Euclidean ball $\norm{\theta - \hat{\theta}(z,q)}_2 \le \rho$ in $\hat{\theta}(z,q) + \1^\perp$), then $\norm{\tilde{\theta}_{m,q} - \hat{\theta}(z,q)}_2 < \rho$.
+\end{proposition}
+
+\begin{proof}
+Each step-$s$ unweighted circulant graph on $\Z_n$ has degree $2$ when $2s < n$ (Laplacian eigenvalue $2 - 2\cos\frac{2\pi ks}{n} = 4\sin^2\frac{\pi ks}{n}$) and degree $1$ when $2s = n$ (antipodal matching, Laplacian eigenvalue $1 - \cos(\pi k) = 2\sin^2\frac{\pi k}{2} = 2\sin^2\frac{\pi ks}{n}$). Summing over $s = 1,\dots,\lfloor n/2\rfloor$ and applying Loewner monotonicity yields $H_\theta|_{\1^\perp} \succeq \alpha_{\mathrm{lo}} I_{\1^\perp}$; the ball bound follows verbatim as in Proposition~\ref{prop:norm-lap-lock}.
+\end{proof}
+
+\section{Application I: Full-Radius Uniqueness on \texorpdfstring{$\Hy^2$ for $n = 4, 5, 6$}{H2 for n = 4, 5, 6}}\label{sec:hyp-cap}
+
+We now specialize the compactified model of Section~\ref{sec:hyp-model} and the angle-locking framework of Section~\ref{sec:angle-lock} to prove Theorem~\ref{thm:hyp-main}(iii) for $n \in \{4,5,6\}$ uniformly over $q \in [0,1]$.
+
+\subsection{Uniform analytic mass floors (\texorpdfstring{$n = 4, 5$}{n = 4, 5}) and dynamic Energy--Jensen (\texorpdfstring{$n = 6$}{n = 6})}\label{subsec:hyp-floors}
+
+\begin{proposition}[Square negative definiteness and uniform mass floors for $n = 4, 5$]\label{prop:hyp-floors}
+For every $q \in [0,1]$, the $4 \times 4$ matrix $H_F(\theta_{\mathrm{reg},4}, q)$ of~\eqref{eq:HF-def} at the regular square $\theta_{\mathrm{reg},4} = (\frac{\pi}{2}, \pi, \frac{3\pi}{2}, 2\pi)^\top$ satisfies
+\begin{equation}\label{eq:HF4-negdef}
+  H_F(\theta_{\mathrm{reg},4}, q)\big|_{\1^\perp} \;\preceq\; -\frac{1}{2}\, I_{\1^\perp}.
+\end{equation}
+Consequently, every co-circular elliptic relative equilibrium $(m,\theta_{m,q},q)$ on $\Hy^2$ (for any $q \in [0,1]$) obeys the uniform strictly positive mass floors
+\begin{equation}\label{eq:hyp-floors}
+  m_i > 0.175 \quad (n = 4),
+  \qquad\qquad
+  m_i > 0.017 \quad (n = 5),
+  \qquad\qquad \forall\, i \in \{0,\dots,n-1\}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+At the regular square $\theta_{\mathrm{reg},4}$, the off-diagonal half-angle sines are $s_1 = s_3 = \frac{1}{\sqrt{2}}$ and $s_2 = 1$. Since $\widetilde{W}_q(1) = 0$, the first-row off-diagonal entries of the circulant matrix $H_F(\theta_{\mathrm{reg},4}, q)$ are $h_1 = h_3 = \widetilde{W}_q(\frac{1}{\sqrt{2}}) + \frac{1}{4}$ and $h_2 = \frac{1}{2}$. By circulant diagonalization on $\Z_4$, the eigenvalues of $H_F(\theta_{\mathrm{reg},4}, q)$ on $\1^\perp \subset \R^4$ are:
+\begin{itemize}[leftmargin=2em, itemsep=1pt]
+  \item mode $k = 1$ (multiplicity $2$): $2 h_1 \cos\frac{\pi}{2} + h_2\cos\pi = -\frac{1}{2}$ (identically independent of $q$);
+  \item mode $k = 2$ (multiplicity $1$): $2 h_1 \cos\pi + h_2\cos(2\pi) = -2\widetilde{W}_q(\frac{1}{\sqrt{2}}) \le -2\widetilde{W}_0(\frac{1}{\sqrt{2}}) = -2(\sqrt{2} - 1) < -\frac{1}{2}$.
+\end{itemize}
+This establishes~\eqref{eq:HF4-negdef}. Hence for every probability vector $\tilde{m} \in \Delta_3$, writing $\tilde{m} = \frac{1}{4}\1 + v$ with $v \in \1^\perp$,
+\begin{equation}\label{eq:sq-quad-ub}
+  \tilde{m}^\top H_F(\theta_{\mathrm{reg},4}, q)\tilde{m}
+  = \left(\frac{1}{4}\1\right)^\top H_F(\theta_{\mathrm{reg},4}, q)\left(\frac{1}{4}\1\right) + v^\top H_F(\theta_{\mathrm{reg},4}, q) v
+  \;\le\; \frac{1}{2}\widetilde{W}_q\!\left(\frac{1}{\sqrt{2}}\right) + \frac{1}{4} =: A_4(q).
+\end{equation}
+Suppose now that a solution at $n \in \{4,5\}$ has $m_i = x \le X_{\mathrm{floor},n}$ ($X_{\mathrm{floor},4} = 0.175$, $X_{\mathrm{floor},5} = 0.017$). By Cauchy--Schwarz on the remaining $n-1$ masses, $\sum_{k=0}^{n-1} m_k^2 \ge x^2 + \frac{(1-x)^2}{n-1}$, which decreases in $x$ on $[0, \frac{1}{n}]$ and thus satisfies $1 - \sum_{k=0}^{n-1} m_k^2 \le 1 - X_{\mathrm{floor},n}^2 - \frac{(1 - X_{\mathrm{floor},n})^2}{n-1}$.
+\begin{itemize}[leftmargin=2em, itemsep=1pt]
+  \item \emph{Case $n = 4$:} Combining~\eqref{eq:sq-quad-ub} with Lemma~\ref{lem:energy-jensen}(i) at $\hat{\theta} = \theta_{\mathrm{reg},4}$ gives $2 U_q(m,\theta_{m,q}) \le A_4(q) - \frac{1}{4} = \frac{1}{2}\widetilde{W}_q(\frac{1}{\sqrt{2}})$.
+  \item \emph{Case $n = 5$:} By cyclic relabeling (which preserves $\mathcal{C}_5$), assume the light body is $i = 4$. Place the $4$ remaining bodies (normalized as $\tilde{m}_j := m_j / (1-x) \in \Delta_3$, $j=0,1,2,3$) at the regular-square angles $\frac{\pi}{4} + \frac{2\pi j}{4}$ and body $4$ of mass $x$ at the midpoint $2\pi$. Every cross pair has angular separation at least $\frac{\pi}{4}$ (half-angle $\ge \frac{\pi}{8}$), so since $\widetilde{W}_q(s) + \frac{1}{2}s^2$ decreases in $s$ (its derivative is $-s^{-2} A_q(s)^{-3/2} + s \le -s^{-2} + s \le 0$ on $(0,1]$), every cross entry of $H_F$ is bounded above by $B_4(q) := \widetilde{W}_q(\sin\frac{\pi}{8}) + \frac{1}{2}\sin^2\frac{\pi}{8}$. Hence
+  \[
+    2 U_q(m,\theta_{m,q}) \;\le\; (1-x)^2 A_4(q) + 2x(1-x) B_4(q) - \frac{1}{4} =: g_q(x) - \frac{1}{4}.
+  \]
+  On $[0, 0.017]$, $g_q''(x) = 2(A_4(q) - 2 B_4(q)) < 0$ and $g_q'(0.017) > 0$, so $g_q(x) \le g_q(0.017)$.
+\end{itemize}
+Partitioning $q \in [0,1]$ into $1000$ equal subintervals $[k/1000, (k+1)/1000]$, both our C11 verifier and our $256$-bit GNU~MPFR verifier rigorously certify~\eqref{eq:certE-ineq} (together with $2 B_4(q) - A_4(q) > 0$ and $g_q'(0.017) > 0$ for $n = 5$) on every subinterval, with minimum margins $> 0.00137$ ($n = 4$) and $> 0.085$ ($n = 5$), contradicting equilibrium and proving~\eqref{eq:hyp-floors}.
+\end{proof}
+
+At $n = 6$, the regular-pentagon $H_F$ matrix is not globally negative definite near $q = 1$, so we impose no uniform analytic mass floor ($X_{\mathrm{floor},6} = 0$) and instead certify the entire zero-mass boundary $m_j \to 0^+$ dynamically per box via \emph{Certificate~E} (Lemma~\ref{lem:energy-jensen}(iii)). On a box $Z \times Q$, choosing $j^* := \arg\min_j \overline{M}_j(Z)$ and a candidate $\hat{\theta} \in \mathcal{C}_n$, we test two rigorous upper bounds on the Energy--Jensen difference
+\[
+  \Delta_E(z,q) := (1+3q)\Big(m(z)^\top H_F(\hat{\theta},q) m(z) - \frac{1}{4}\Big) + \Big(1 - \frac{1}{n} - \norm{z}_2^2\Big) - L(1 - m_{j^*}(z), q):
+\]
+\begin{enumerate}[label=(\alph*), leftmargin=2.2em, itemsep=1pt]
+  \item \emph{Non-negative simplex clamp:} since every counterexample satisfies $m_k \in (0, \frac{1}{2})$, clamping $M_k(Z)$ to $[0,\frac{1}{2}]$ and evaluating $H_F$ at $\overline{Q}$ and $L$ at $(\overline{M}_{j^*}(Z), \underline{Q})$ eliminates boxes straddling $m_{j^*} = 0$.
+  \item \emph{Combined-gradient tangent bound:} by Lemma~\ref{lem:energy-jensen}(ii), $m \mapsto L(1-m, q)$ is strictly convex on $(-\infty, 1)$ and strictly increasing in $q$ for $m < \frac{1}{2}$, while $z \mapsto -\norm{z}_2^2$ is concave. At every candidate equilibrium $(z,q) \in Z \times Q$ (where $m_k(z) \in (0,\frac{1}{2})$ and $m(z)^\top H_F(\hat{\theta},\overline{Q}) m(z) - \frac{1}{4} \ge 2 U_q(m,\theta_{m,q}) > 0$ by Lemma~\ref{lem:energy-jensen}(i), with $m_{\mathrm{mid},j^*} < 1$), we therefore have
+  \begin{align*}
+    \Delta_E(z,q) &\;\le\;
+    (1 + 3 \overline{Q})\Big(m_{\mathrm{mid}}^\top H_F(\hat{\theta}, \overline{Q}) m_{\mathrm{mid}} - \frac{1}{4}\Big)
+    + \Big(1 - \frac{1}{n} - \norm{z_{\mathrm{mid}}}_2^2\Big) - L(1 - m_{\mathrm{mid},j^*}, \underline{Q}) \\
+    &\quad + \sum_{a=0}^{n-2}\Big(2(1 + 3 \overline{Q})(U H_F(\hat{\theta},\overline{Q}) m_{\mathrm{mid}})_a - 2 z_{\mathrm{mid},a} + \big(-\partial_m L(1 - m_{\mathrm{mid},j^*}, \underline{Q})\big) U_{a j^*}\Big)\delta z_a \\
+    &\quad + (1 + 3 \overline{Q})\,\delta z^\top \big(U H_F(\hat{\theta}, \overline{Q}) U^\top\big)\delta z.
+  \end{align*}
+\end{enumerate}
+On near-misses ($\overline{\Delta}_E < 0.60$ for $n \in \{4,5\}$, or $< 1.80$ for $n = 6$, with $\overline{Q} - \underline{Q} > 10^{-4}$), we partition $Q$ into $8$ contiguous bit-exact subintervals sharing endpoints and verify exclusion on all $8$ slices. On boundary boxes where $\min_j \underline{M}_j(Z) \le 10^{-5}$, we additionally test softened-mass ($\max(m_j, 0.05)$ renormalized) and regular-$n$-gon trial configurations $\hat{\theta}$.
+
+At $n = 6$ near $q \to 1$ when one mass $m_k \to 0^+$ while the remaining five masses are bounded away from zero, the Jensen floor $L(1-m_k,q) \le 4$ loses an order of magnitude relative to the true radial acceleration $M_k \sim 30$. To eliminate this boundary seam without requiring $\underline{M}_k(Z) > 0$ or angle locking, we pair the same energy upper bound $\Omega_{\mathrm{hi}} \ge \tilde{\omega}^2$ from Certificate~E with a bipartite gap-sum exclusion:
+
+\begin{proposition}[Bipartite log-convex gap-sum exclusion for $n = 6$ --- Certificate~G]\label{prop:certG}
+For every $q \in [0,1]$, the function $\phi \mapsto \ln K_q(\sin\phi)$ is strictly convex on $(0,\pi)$. Consequently, let $Z \times Q \subset \R^5 \times [0,1]$ be a box on which $\tilde{\omega}^2 \le \Omega_{\mathrm{hi}}$ holds for every equilibrium $(m,\theta_{m,q},q)$ in $Z \times Q$, and set $m_{j,+} := \max(0, \underline{M}_j(Z))$. Suppose that for either the even vertex triple $I_0 = \{0,2,4\}$ or the odd triple $I_1 = \{1,3,5\}$, there exist real numbers $\psi_r \in (0, \frac{\pi}{2})$ ($r \in I_p$) such that $\sum_{r \in I_p} \psi_r > \frac{\pi}{2}$ and, for each $r \in I_p$ with cyclic neighbors $r^\pm := (r \pm 1)\bmod 6$ and $S_r := \{0,\dots,5\} \setminus \{r, r^-, r^+\}$,
+\begin{equation}\label{eq:certG-ineq}
+  2\sqrt{m_{r^-,+}\, m_{r^+,+}}\, K_{\underline{Q}}(\sin\psi_r)
+  \;>\; \Omega_{\mathrm{hi}} - \sum_{j \in S_r} m_{j,+}
+\end{equation}
+(or the right-hand side is $\le 0$). Then $Z \times Q$ contains no co-circular elliptic relative equilibrium.
+\end{proposition}
+
+\begin{proof}
+Putting $u := \sin^2\phi \in (0,1]$ and $p := 1 - q \ge 0$ (so $A_q = p + qu > 0$), differentiating $\ln K_q(\sin\phi) = -\ln\sin\phi - \frac{3}{2}\ln(p + q\sin^2\phi)$ twice yields the sum-of-squares identity
+\[
+  \frac{d^2}{d\phi^2}\ln K_q(\sin\phi)
+  = \frac{p^2 + (6u - 1)p(qu) + 4(qu)^2}{u A_q^2}
+  = \frac{\big(p - \frac{1}{2}qu\big)^2 + 6pqu^2 + \frac{15}{4}(qu)^2}{u A_q^2} \;>\; 0.
+\]
+Now suppose $(m,\theta_{m,q},q)$ is an equilibrium in $Z \times Q$ with adjacent gaps $\Delta_j > 0$ ($\sum_{j=0}^5 \Delta_j = 2\pi$). For each $r \in I_p$, since $K_q(s) \ge 1$ on $(0,1]$,
+\[
+  m_{r^-} K_q\!\Big(\sin\frac{\Delta_{r^-}}{2}\Big) + m_{r^+} K_q\!\Big(\sin\frac{\Delta_r}{2}\Big)
+  = M_r - \sum_{j \in S_r} m_j K_q(s_{rj})
+  \;\le\; \Omega_{\mathrm{hi}} - \sum_{j \in S_r} m_{j,+},
+\]
+which immediately rules out the case where the right-hand side is $\le 0$. Otherwise, applying AM--GM and the log-convexity of $K_q(\sin\phi)$ gives
+\[
+  m_{r^-} K_q\!\Big(\sin\frac{\Delta_{r^-}}{2}\Big) + m_{r^+} K_q\!\Big(\sin\frac{\Delta_r}{2}\Big)
+  \;\ge\; 2\sqrt{m_{r^-} m_{r^+}}\, K_q\!\Big(\sin\frac{\Delta_{r^-} + \Delta_r}{4}\Big).
+\]
+Combining with~\eqref{eq:certG-ineq} and monotonicity of $K_q(\sin\phi)$ (decreasing in $\phi \in (0,\frac{\pi}{2}]$, increasing in $q$) forces $\frac{\Delta_{r^-} + \Delta_r}{4} > \psi_r$ for every $r \in I_p$ (note $\frac{\Delta_{r^-}+\Delta_r}{4} < \frac{\pi}{2}$ since $\sum_{j=0}^5 \Delta_j = 2\pi$). Because the three pairs $\{\Delta_{r^-}, \Delta_r\}$ ($r \in I_p$) partition the six gaps of the circle, summing over $r \in I_p$ yields $2\pi = \sum_{j=0}^5 \Delta_j > 4\sum_{r \in I_p}\psi_r > 2\pi$, a contradiction.
+\end{proof}
+
+Crucially, when one mass $m_k$ straddles zero ($\underline{M}_k(Z) \le 0$), choosing the triple $I_p$ containing $k$ never places $m_k$ inside $\sqrt{m_{r^-,+} m_{r^+,+}}$, so~\eqref{eq:certG-ineq} certifies boundary boxes directly without angle locking or inverse trigonometric intervals.
+
+\subsection{Outer radial exclusion (Cert~P) and edge-sum Schur complement (Cert~O)}\label{subsec:hyp-PO}
+
+Away from the regular $n$-gon ($0 \notin Z_z$), once Proposition~\ref{prop:norm-lap-lock} locks the pairwise arcs $D_{0,ij} \ni \theta_{m,q,j} - \theta_{m,q,i}$ uniformly over $Z \times Q$, we enclose $K_{ij} := K_q(\sin(\frac{1}{2} D_{0,ij}))$ and apply \emph{Certificate~P}:
+\begin{enumerate}[label=(\alph*), leftmargin=2.2em, itemsep=1pt]
+  \item \emph{Direct radial mismatch:} enclose $M_i(Z,Q) := \sum_{j \ne i} M_j(Z) K_{ij}$. If $\max_i \underline{M}_i(Z,Q) > \min_j \overline{M}_j(Z,Q)$, then $M_0 = \dots = M_{n-1}$ is impossible.
+  \item \emph{Radial inner-product exclusion:} at any equilibrium, $M(m,\theta_{m,q},q) = \tilde{\omega}^2 \1$ is orthogonal to $\delta := m - \frac{1}{n}\1 \in \1^\perp$, so
+  \begin{equation}\label{eq:Phiq-def}
+    \Phi_q(m) := \left(m - \frac{1}{n}\1\right)^\top M(m,\theta_{m,q},q)
+    = \sum_{0 \le i < j \le n-1}\!\Big[\Big(m_i - \frac{1}{n}\Big) m_j + \Big(m_j - \frac{1}{n}\Big) m_i\Big] K_q(s_{ij}) = 0.
+  \end{equation}
+  Splitting $K_{ij} = K_{\mathrm{mid},ij} + \delta K_{ij}$ and evaluating the fixed-matrix quadratic part $\delta^\top K_{\mathrm{mid}} m$ in exact centered Fourier coordinates $(\delta z)$ plus $\sum_{i<j}(\delta_i m_j + \delta_j m_i)\delta K_{ij}$ yields an $O(h^2)$ enclosure of $\Phi_q$; certifying $\overline{\Phi}_q < 0$ excludes $Z \times Q$.
+\end{enumerate}
+
+Near the regular $n$-gon ($0 \in Z_z$ or $\max_a \abs{Z_a} < 0.14$), $\Phi_q(m(z)) = O(\norm{z}_2^2)$ vanishes quadratically at $z = 0$, so any direct enclosure of $\Phi_q$ contains $0$ and we must instead certify negative definiteness of the reduced radial Jacobian $U(D_m M - C H_\theta^+ B)U^\top \prec 0$ along radial rays from $z = 0$. To avoid inverting the interval graph Laplacian $H_\theta$, we introduce a scaling parameter $\gamma > 0$ that decomposes $C H_\theta^+ B$ into a dominant symmetric part $S_\gamma^\top H_\theta^+ S_\gamma$ and a small antisymmetric correction $A_\gamma^\top H_\theta^+ A_\gamma$; bounding the symmetric term variationally via a floating-point trial matrix $\widetilde{L} \approx \gamma^{-1} H_\theta^+ S_\gamma$ and bounding $A_\gamma^\top H_\theta^+ A_\gamma$ spectrally via $\alpha_{\mathrm{lo}}$ yields \emph{Certificate~O}:
+
+\begin{proposition}[Zero-inversion edge-sum symmetrized Schur complement --- Certificate~O]\label{prop:certO}
+Fix $Z \times Q \subset \R^{n-1} \times [0,1]$, partition $t \in [0,1]$ into $K \ge 1$ intervals $I_s = [s/K, (s+1)/K]$, and set $Z^{(s)} := I_s \cdot Z$. Suppose that on each subbox $Z^{(s)} \times Q$:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=1pt]
+  \item $\underline{M}_j(Z^{(s)}) > 10^{-4}$ for all $j$, Proposition~\ref{prop:norm-lap-lock} locks pairwise arcs $D_{0,ij} \subset (0,2\pi)$, and Proposition~\ref{prop:circ-lock} yields $H_\theta|_{\1^\perp} \succeq \alpha_{\mathrm{lo}} I_{\1^\perp}$ with $\alpha_{\mathrm{lo}} > 0$;
+  \item choosing any scalar $\gamma > 0$ and any fixed real matrix $\widetilde{L} \in \R^{n \times (n-1)}$, define for each pair $0 \le i < j \le n-1$ and modes $0 \le a,b \le n-2$ the edge quantities $c_{\mathrm{fac}}(s,q) := \frac{1}{2}(1 + \frac{3q s^2}{A_q(s)})$, $\mu_{ij,a} := m_j U_{ai} + m_i U_{aj}$, $\delta\tilde{\eta}_{ij,a} := \widetilde{L}_{ia} - \widetilde{L}_{ja}$, and assemble the symmetric $(n-1) \times (n-1)$ interval matrix $Q_{\mathrm{ub}}$ by edge sums:
+  \begin{align}
+    (Q_{\mathrm{ub}})_{ab} &:= \sum_{0 \le i < j \le n-1}\!\Big[
+      K_q(s_{ij})(U_{ai} U_{bj} + U_{aj} U_{bi})
+      - \frac{\gamma + c_{\mathrm{fac}}(s_{ij},q)}{2} T_q(2\phi_{ij})\big(\delta\tilde{\eta}_{ij,a}\mu_{ij,b} + \delta\tilde{\eta}_{ij,b}\mu_{ij,a}\big) \nonumber\\
+    &\qquad\qquad\qquad\quad
+      + \gamma m_i m_j f_{2,q}(s_{ij})\,\delta\tilde{\eta}_{ij,a}\delta\tilde{\eta}_{ij,b}
+    \Big]
+    + \frac{1}{\gamma \alpha_{\mathrm{lo}}} (A_\gamma^\top A_\gamma)_{ab}, \label{eq:Qub-edge}
+  \end{align}
+  where $(A_\gamma)_{ia} := \sum_{j > i} \frac{\gamma - c_{\mathrm{fac}}(s_{ij},q)}{2} T_q(2\phi_{ij})\mu_{ij,a} - \sum_{j < i} \frac{\gamma - c_{\mathrm{fac}}(s_{ji},q)}{2} T_q(2\phi_{ji})\mu_{ji,a}$;
+  \item every real symmetric matrix $Q \in Q_{\mathrm{ub}}$ is strictly negative definite (certified either by Gershgorin's bound $\max_a(\overline{Q}_{\mathrm{ub},aa} + \sum_{b \ne a}\abs{Q_{\mathrm{ub},ab}}_{\max}) < 0$, or by interval Cholesky factorization of $M_{\mathrm{neg}} - r_{\mathrm{off}} I \succ 0$, where $M_{\mathrm{neg},aa} := -\overline{Q}_{\mathrm{ub},aa}$, $M_{\mathrm{neg},ab} := -\operatorname{mid}(Q_{\mathrm{ub},ab})$ for $a \ne b$, and $r_{\mathrm{off}} := \big(2\sum_{a<b}\operatorname{rad}(Q_{\mathrm{ub},ab})^2\big)^{1/2}$).
+\end{enumerate}
+Then $\Phi_q(m(z)) < 0$ for every $(z,q) \in (Z \setminus \{0\}) \times Q$.
+\end{proposition}
+
+\begin{proof}
+Fix $(z,q) \in (Z \setminus \{0\}) \times Q$ and consider the smooth curve $m(t) = \frac{1}{n}\1 + t U^\top z$ ($t \in [0,1]$). Since $M(\frac{1}{n}\1, \theta_{\mathrm{reg}}, q) \in \operatorname{span}(\1)$ and $U\1 = 0$, the Fundamental Theorem of Calculus gives
+\[
+  \Phi_q(m(z)) = z^\top U M_{\mathrm{red}}(m(z), q)
+  = \int_0^1 z^\top U \big(D_m M_{\mathrm{red}}(m(t), q)\big) U^\top z\, dt.
+\]
+For each $t \in I_s$, we have $t z \in Z^{(s)}$ and $D_m M_{\mathrm{red}} = D_m M - C H_\theta^+ B$, where $H_\theta = D_\theta g$, $B = D_m g$, and $C = D_\theta M$. Differentiating $g_i = m_i \sum_{j \ne i} m_j T_q(\theta_j - \theta_i)$ directly produces $\eta^\top B v = \sum_{i<j}(\eta_i m_i v_j - \eta_j m_j v_i) T_q(2\phi_{ij}) + \sum_i \eta_i v_i T_i$; adding the vanishing equilibrium sum $\sum_i \eta_i v_i T_i = 0$ (since $T_i = 0$ at $\theta = \theta_{m,q}$) symmetrizes the mass factors into the exact edge-difference form matching $v^\top C \eta$ (via $\partial_{\theta_i} K_q(\sin\phi_{ij}) = c_{\mathrm{fac}}(s_{ij},q) T_q(\theta_j - \theta_i)$):
+\begin{align*}
+  \eta^\top B v &= \sum_{0 \le i < j \le n-1} (\eta_i - \eta_j)(m_j v_i + m_i v_j) T_q(2\phi_{ij}), \\
+  v^\top C \eta &= \sum_{0 \le i < j \le n-1} c_{\mathrm{fac}}(s_{ij},q) T_q(2\phi_{ij})(\eta_i - \eta_j)(m_j v_i + m_i v_j).
+\end{align*}
+Setting $S_\gamma := \frac{1}{2}(\gamma B + C^\top)U^\top$ and $A_\gamma := \frac{1}{2}(\gamma B - C^\top)U^\top$ (both having columns in $\1^\perp$), the algebraic identity $\gamma B U^\top = S_\gamma + A_\gamma$ and $C^\top U^\top = S_\gamma - A_\gamma$ implies, for every $v \in \R^{n-1}$,
+\[
+  v^\top U (C H_\theta^+ B) U^\top v
+  = \frac{1}{\gamma} v^\top (S_\gamma^\top H_\theta^+ S_\gamma - A_\gamma^\top H_\theta^+ A_\gamma) v,
+\]
+since the cross terms $A_\gamma^\top H_\theta^+ S_\gamma - S_\gamma^\top H_\theta^+ A_\gamma$ are skew-symmetric. Because $H_\theta \succeq 0$ on $\1^\perp$ and $H_\theta H_\theta^+ = P_{\1^\perp}$, expanding $(H_\theta^+ S_\gamma v - \gamma \widetilde{L} v)^\top H_\theta (H_\theta^+ S_\gamma v - \gamma \widetilde{L} v) \ge 0$ yields $\frac{1}{\gamma} v^\top S_\gamma^\top H_\theta^+ S_\gamma v \ge 2 v^\top \widetilde{L}^\top S_\gamma v - \gamma v^\top \widetilde{L}^\top H_\theta \widetilde{L} v$. Meanwhile, $H_\theta|_{\1^\perp} \succeq \alpha_{\mathrm{lo}} I_{\1^\perp}$ implies $H_\theta^+|_{\1^\perp} \preceq \alpha_{\mathrm{lo}}^{-1} I_{\1^\perp}$ and hence $\frac{1}{\gamma} v^\top A_\gamma^\top H_\theta^+ A_\gamma v \le \frac{1}{\gamma \alpha_{\mathrm{lo}}} v^\top A_\gamma^\top A_\gamma v$. Substituting the edge-sum formulas for $D_m M$, $S_\gamma$, $H_\theta$, and $A_\gamma$ gives $z^\top U D_m M_{\mathrm{red}} U^\top z \le z^\top Q_{\mathrm{ub}} z$. For the Cholesky criterion in~(iii), any real symmetric $Q \in Q_{\mathrm{ub}}$ writes $Q = -M_{\mathrm{neg}} - D_{\ge 0} + \Delta_{\mathrm{off}}$ with $D_{\ge 0} := \diag(\overline{Q}_{\mathrm{ub},aa} - Q_{aa}) \succeq 0$ and $\norm{\Delta_{\mathrm{off}}}_2 \le \norm{\Delta_{\mathrm{off}}}_F \le r_{\mathrm{off}}$, whence $z^\top Q z \le -z^\top(M_{\mathrm{neg}} - r_{\mathrm{off}} I) z < 0$. Integrating over $t \in [0,1]$ yields $\Phi_q(m(z)) < 0$.
+\end{proof}
+
+Notice that~\eqref{eq:Qub-edge} avoids both interval matrix inversion and diagonal Laplacian cancellation. Choosing $\widetilde{L}$ as the non-rigorous float solution of $(\gamma H_{\mathrm{mid}} + \1\1^\top)\widetilde{L} = S_{\gamma,\mathrm{mid}}$ makes the \emph{variational trial error} in the symmetric part $\frac{1}{\gamma} S_\gamma^\top H_\theta^+ S_\gamma$ match to $O(h^2)$ across the box. Meanwhile, replacing $H_\theta^+$ by $\alpha_{\mathrm{lo}}^{-1} I_{\1^\perp}$ in the antisymmetric remainder introduces the non-negative spectral relaxation excess $\frac{1}{\gamma} A_\gamma^\top(\alpha_{\mathrm{lo}}^{-1} I_{\1^\perp} - H_\theta^+) A_\gamma \succeq 0$. This excess vanishes identically at $q = 0$ (where $c_{\mathrm{fac}}(s,0) \equiv \frac{1}{2}$, so $\gamma = \frac{1}{2}$ yields $A_\gamma \equiv 0$), whereas for $q > 0$ and $n \ge 5$ it generally retains a small nonzero $O(1)$ conservative offset even as $h \to 0$; choosing $\gamma = c_{\mathrm{fac}}(\sin\frac{\pi}{n}, q_{\mathrm{mid}})$ annihilates the dominant nearest-neighbor entries of $A_\gamma$ and keeps this conservative offset small enough for $Q_{\mathrm{ub}} \prec 0$ to certify the neighborhood of the regular $n$-gon across all $q \in [0,1]$.
+
+\subsection{Branch-and-bound verification for \texorpdfstring{$\Hy^2$ ($n = 4, 5, 6$)}{H2 (n = 4, 5, 6)} and proof of Theorem~\ref{thm:hyp-main}(iii)}\label{subsec:hyp-results}
+
+By Lemma~\ref{lem:auto-com}(iii) and dihedral $D_n$-symmetry~\eqref{eq:Dn-sector}, every non-regular co-circular elliptic relative equilibrium on $\Hy^2$ has a $D_n$-equivalent representative $(z,q)$ inside the $n$-dimensional root box
+\[
+  Z_{\mathrm{root}}^{(n)} := [0, R_n] \times [0, \tan(\tfrac{\pi}{n}) R_n] \times [-R_n, R_n]^{n-3} \times [0, 1],
+  \qquad
+  R_n := \sqrt{\frac{1}{2} - \frac{1}{n}}
+\]
+(rounded strictly outward, with full-precision \texttt{\%.17g} and hexadecimal \texttt{\%a} endpoints logged at startup). We pre-bisect $Z_{\mathrm{root}}^{(n)}$ into $N_{\mathrm{sub}} = 2^{12} = 4096$ initial root subtrees for $n \in \{4,5\}$ and $N_{\mathrm{sub}} = 2^{14} = 16384$ for $n = 6$, distributed across worker threads via a race-free work-stealing pool (synchronized via ISO~C11 \texttt{<stdatomic.h>} acquire/release atomics and mutexes in C, and \texttt{std::atomic} plus byte-addressed \texttt{std::vector<uint8\_t>} flags in C++17; whenever a worker is idle, the right child of a bisection together with the same heuristic angle seed is offloaded to the shared stack, preserving the exact bisection tree independently of thread scheduling). Before exiting with code $0$, every verifier checks all thread creation/join return values and enforces that all $N_{\mathrm{sub}}$ subtrees completed, the task pool and active-worker count drained to zero, no abort occurred, and the exact binary-forest identity $V = 2L - N_{\mathrm{sub}}$ holds. On each box $Z \times Q$, the verifier tests seven elimination rules in order: (1) $D_n$ sector ($y_1 > \tan\frac{\pi}{n}\,x_1$); (2) sphere bound ($\norm{z}_2^2 \ge \frac{1}{2} - \frac{1}{n}$); (3) mass floor/cap ($\overline{M}_j(Z) \le X_{\mathrm{floor},n}$ or $\underline{M}_j(Z) \ge \frac{1}{2}$); (4) Certificate~E; (5) for $n = 6$, Certificate~G (Proposition~\ref{prop:certG}); (6) Certificate~P (when $0 \notin Z_z$, $\underline{M}_j(Z) > 10^{-5}$); (7) Certificate~O (with $K \in \{1,4,8\}$ and $4$- or $8$-slice $Q$-partitioning near $z = 0$, when $0 \in Z_z$ or $\max_a \abs{Z_a} < 0.14$). Uncertified boxes bisect at the midpoint of the axis contributing the largest Taylor-2 error in~\eqref{eq:factored-Taylor2} when angle locking fails (or the widest coordinate with $0.5$ weight on $q$ otherwise).
+
+All three cases $n = 4, 5, 6$ were independently cross-verified by two distinct implementations executed across three FMA-free compilation and arithmetic environments on a dual-socket AMD EPYC~9354 Linux \texttt{x86\_64} server (kernel \texttt{5.4.0-216-generic}):
+\begin{enumerate}[label=\textbf{Env.~\arabic*.}, leftmargin=4.2em, itemsep=1pt]
+  \item \textbf{Zero-dependency ISO~C11 + GCC~9.4.0} (\texttt{prove\_hyp\_n456.c} + \texttt{iv\_core.h}, flags \texttt{-std=c11}, \texttt{-O2}, \texttt{-fno-fast-math}, \texttt{-ffp-contract=off}), bit-exact $\pm 1\ulp$ outward rounding (Appendix~\ref{app:interval}), $0$ FMA instructions (\texttt{objdump -d});
+  \item \textbf{Zero-dependency ISO~C11 + Clang~8.0.1} (identical C11 source and flags), $0$ FMA instructions;
+  \item \textbf{C++17 Boost.Interval + 256-bit GNU~MPFR + G++~9.4.0} (independent implementation \texttt{verify\_hyp\_boost.cpp}, flags \texttt{-std=c++17}, \texttt{-O2}, \texttt{-fno-fast-math}, \texttt{-ffp-contract=off}, \texttt{-frounding-math}), x86-64 hardware MXCSR directed rounding (\texttt{rounded\_arith\_opp})~\cite{BoostInterval2006}, with all global constants, uniform mass floors, and Proposition~\ref{prop:monotone-fail} rigorously certified (and~\eqref{eq:S2-exact-09} cross-checked in $256$-bit MPFR~\cite{MPFR2007}), $0$ FMA instructions.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Cross-verified global branch-and-bound statistics for $\Hy^2$ across all $q \in [0,1]$ ($122$ threads, $0$ FMA instructions, exit code $0$ and \texttt{Integrity audit: PASSED} in all $9$ runs; $N_{\mathrm{sub}} = 4096$ for $n=4,5$ and $16384$ for $n=6$). In every run, GCC~9.4.0 and Clang~8.0.1 produce bit-identical counts, and the exact binary-forest identity $V = 2L - N_{\mathrm{sub}}$ holds to the integer.}
+\label{tab:hyp-verif}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+$n$ & \textbf{Environment} & \textbf{Time (s)} & \textbf{Nodes ($V$)} & \textbf{Sector} & \textbf{Sphere} & \textbf{Mass} & \textbf{Cert~E} & \textbf{Cert~G} & \textbf{Cert~O} & \textbf{Cert~P} & $d_{\max}$ \\
+\midrule
+$4$ & GCC~9.4.0   & $0.038$   & $8{,}120$         & $1{,}623$     & $896$   & $1{,}734$  & $258$       & $0$          & $312$     & $1{,}285$      & $22$ \\
+$4$ & Clang~8.0.1 & $0.031$   & $8{,}120$         & $1{,}623$     & $896$   & $1{,}734$  & $258$       & $0$          & $312$     & $1{,}285$      & $22$ \\
+$4$ & Boost+MPFR  & $0.060$   & $8{,}120$         & $1{,}559$     & $920$   & $1{,}774$  & $258$       & $0$          & $312$     & $1{,}285$      & $22$ \\
+\midrule
+$5$ & GCC~9.4.0   & $1.599$   & $453{,}626$       & $18{,}217$    & $1{,}024$ & $1{,}586$  & $25{,}400$  & $0$          & $11{,}252$ & $171{,}382$    & $34$ \\
+$5$ & Clang~8.0.1 & $1.394$   & $453{,}626$       & $18{,}217$    & $1{,}024$ & $1{,}586$  & $25{,}400$  & $0$          & $11{,}252$ & $171{,}382$    & $34$ \\
+$5$ & Boost+MPFR  & $3.339$   & $470{,}278$       & $17{,}916$    & $1{,}024$ & $1{,}585$  & $26{,}239$  & $0$          & $11{,}781$ & $178{,}642$    & $35$ \\
+\midrule
+$6$ & GCC~9.4.0   & $185.438$ & $101{,}541{,}694$ & $1{,}749{,}134$ & $6{,}098$ & $25{,}452$ & $5{,}864{,}249$ & $11{,}705{,}302$ & $237{,}925$ & $31{,}190{,}879$ & $50$ \\
+$6$ & Clang~8.0.1 & $162.604$ & $101{,}541{,}694$ & $1{,}749{,}134$ & $6{,}098$ & $25{,}452$ & $5{,}864{,}249$ & $11{,}705{,}302$ & $237{,}925$ & $31{,}190{,}879$ & $50$ \\
+$6$ & Boost+MPFR  & $336.830$ & $102{,}475{,}220$ & $1{,}777{,}751$ & $6{,}092$ & $25{,}916$ & $5{,}851{,}342$ & $11{,}744{,}808$ & $239{,}096$ & $31{,}600{,}797$ & $50$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hyp-main}(iii)]
+Suppose for contradiction that for some $n \in \{4,5,6\}$ and $q \in [0,1]$, there exists a non-regular co-circular elliptic relative equilibrium $(m,\theta_{m,q},q) \in \Delta_{n-1}^\circ \times \mathcal{C}_n \times [0,1]$. If $m = \frac{1}{n}\1$, strict convexity of $U_q(\frac{1}{n}\1,\cdot)$ on $\mathcal{C}_n$ (Lemma~\ref{lem:Wq-energy}(ii)) and rotational symmetry force $\theta_{m,q} = \theta_{\mathrm{reg},n}$, contradicting non-regularity. Thus $m = \frac{1}{n}\1 + U^\top z$ with $z \in \R^{n-1} \setminus \{0\}$. By Lemma~\ref{lem:auto-com}, Proposition~\ref{prop:hyp-floors}, and $D_n$-symmetry, $(z,q)$ has a representative in $Z_{\mathrm{root}}^{(n)}$ lying in the $D_n$ sector, strictly inside the sphere $\norm{z}_2^2 < \frac{1}{2}-\frac{1}{n}$, with $X_{\mathrm{floor},n} < m_j < \frac{1}{2}$ for all $j$, violating~\eqref{eq:certE-ineq}, and satisfying $M_0 = \dots = M_{n-1}$ (hence $\Phi_q(m) = 0$). Since the certified branch-and-bound forest in Table~\ref{tab:hyp-verif} covers $Z_{\mathrm{root}}^{(n)}$ with finitely many closed leaves, $(z,q)$ lies in some leaf $Z^{(\ell)} \times Q^{(\ell)}$. Every leaf is pruned by Rules~(1)--(3) or certified impossible by Lemma~\ref{lem:energy-jensen}(iii) (Cert~E), Proposition~\ref{prop:certG} (Cert~G), Proposition~\ref{prop:norm-lap-lock} +~\eqref{eq:Phiq-def} (Cert~P), or Proposition~\ref{prop:certO} (Cert~O), yielding a contradiction in every case.
+\end{proof}
+
+\section{Application II: Independent Short Proof of Euclidean Newtonian \texorpdfstring{$n = 7$}{n = 7}}\label{sec:euc7}
+
+We now set $q = 0$ and $n = 7$, corresponding to the classical planar Euclidean Newtonian $7$-body problem (Chenciner's problem / ACS Problem~12~\cite{Chenciner2001,ACS2012}). Throughout this section we use standard Euclidean Newtonian normalization: $r_{ij} = 2\sin\phi_{ij}$, $U(m,\theta) = \sum_{0 \le i < j \le 6} m_i m_j / r_{ij}$, $I(m,\theta) = \sum_{i<j} m_i m_j r_{ij}^2$, and $\lambda = U(m,\theta_m) = \frac{1}{4}\tilde{\omega}^2$ (so $\sum_{j \ne i} m_j / r_{ij} = 2\lambda$, $\sum_{j \ne i} m_j r_{ij}^2 = 2$, and $\nabla_\theta U(m,\theta_m) = \nabla_\theta I(m,\theta_m) = 0$ by Lemmas~\ref{lem:Wq-energy}--\ref{lem:auto-com}). Note that at $q = 0$, $u(\theta) := \frac{1}{2\sin(\theta/2)}$ satisfies $u''(\theta) = f_2(\phi) := \frac{2 - \sin^2\phi}{8\sin^3\phi} = \frac{1}{4} f_{2,0}(\sin\phi) > 0$.
+
+\subsection{Master Dirichlet inequality and global reductions via \texorpdfstring{$f_{16}$}{f16}}\label{subsec:euc7-f16}
+
+For $c > 0$, define $h_c(r) := \frac{1}{r} + c r^2$ on $(0,2]$, $\beta_c := \min_{r \in (0,2]} h_c(r)$, and $F_c(m,\theta) := \sum_{0 \le i < j \le 6} m_i m_j h_c(r_{ij}) = U(m,\theta) + c I(m,\theta)$. Define the cyclic shift operator $P$ on $\Delta_6^\circ \times \mathcal{C}_7$ by $(Pm)_r := m_{(r+1)\bmod 7}$ and $(P\theta)_r := \theta_{r+1} - \theta_0$ ($0 \le r \le 5$), $(P\theta)_6 := 2\pi$, so that $(Pm, P\theta_m)$ represents the same physical configuration rotated by $-\theta_0$ and relabeled by one index:
+\begin{equation}\label{eq:Pth-arcs}
+  (P\theta)_j - (P\theta)_i =
+  \begin{cases}
+    \theta_{j+1} - \theta_{i+1}, & 0 \le i < j \le 5, \\
+    2\pi - (\theta_{i+1} - \theta_0), & 0 \le i \le 5,\; j = 6,
+  \end{cases}
+  \qquad
+  F_c(Pm, P\theta_m) = \lambda + c,
+  \quad
+  \nabla_\theta F_c(Pm, P\theta_m) = 0.
+\end{equation}
+
+\begin{lemma}[Master Dirichlet inequality]\label{lem:master-dirichlet}
+Let $(m,\theta_m) \in \Delta_6^\circ \times \mathcal{C}_7$ be a centered co-circular central configuration with $\lambda = U(m,\theta_m)$, and let $c > 0$. Then
+\begin{equation}\label{eq:master-dirichlet}
+  F_c(Pm, P\theta_m) - F_c(Pm, \theta_m)
+  \;\ge\;
+  \left(\frac{\beta_c}{2} - (\lambda + c)\right)\sum_{i=0}^6 \frac{(m_{(i+1)\bmod 7} - m_i)^2}{m_i},
+\end{equation}
+where the sum is strictly positive whenever $m \ne \frac{1}{7}\1$.
+\end{lemma}
+
+\begin{proof}
+For every $i$, $\sum_{j \ne i} m_j h_c(r_{ij}) = \sum_{j \ne i} m_j / r_{ij} + c\sum_{j \ne i} m_j r_{ij}^2 = 2(\lambda + c)$. Setting $m'_i := (Pm)_i$ and $y_i := m'_i / m_i > 0$ gives $\sum_i m_i y_i = 1$, $\sum_i m_i y_i^2 - 1 = \sum_i (m'_i - m_i)^2 / m_i$, and
+\[
+  \frac{1}{4}\sum_{i \ne j} m_i m_j h_c(r_{ij})(y_i - y_j)^2
+  = \frac{1}{2}\sum_{i=0}^6 m_i y_i^2\Big(\sum_{j \ne i} m_j h_c(r_{ij})\Big) - F_c(m', \theta_m)
+  = (\lambda + c)\sum_{i=0}^6 m_i y_i^2 - F_c(m', \theta_m).
+\]
+Since $h_c(r_{ij}) \ge \beta_c$, the left-hand side is at least $\frac{\beta_c}{4}\sum_{i,j} m_i m_j(y_i - y_j)^2 = \frac{\beta_c}{2}(\sum_i m_i y_i^2 - 1)$. Substituting $\lambda + c = F_c(Pm, P\theta_m)$ and rearranging yields~\eqref{eq:master-dirichlet}.
+\end{proof}
+
+Set $f_{16}(m,\theta) := F_{1/16}(m,\theta) = \frac{1}{2} m^\top H^{(16)}(\theta) m$, where $H^{(16)}_{ij}(\theta) = R_{ij}(\theta) + \frac{1}{16} D_{ij}(\theta) = r_{ij}^{-1} + \frac{1}{16} r_{ij}^2$ ($i \ne j$). Since $u''(\theta) = f_2(\phi)$ and $\frac{d^2}{d\theta^2}(4c\sin^2\frac{\theta}{2}) = 2c(1-2\sin^2\phi)$, the pairwise angular curvature of $F_c$ is $g_c''(\theta) = \frac{2-t^2}{8t^3} + 2c(1-2t^2)$ ($t = \sin\frac{\theta}{2}$).
+
+\begin{lemma}[Strict convexity of $f_{16}$, regular-heptagon spectrum, and Wang's Certificate~1]\label{lem:euc7-f16}
+\leavevmode
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=1pt]
+  \item For every $m \in \Delta_6^\circ$, $f_{16}(m,\cdot)$ is \emph{strictly convex} on $\mathcal{C}_7$ (including at antipodal pairs): $g_{1/16}''(\theta) = \frac{(1-t)(2+2t+t^2+2t^3+2t^4)}{8t^3} \ge 0$ vanishes only at $t = 1$ ($\theta = \pi$), and the non-antipodal subgraph $G^+(\theta)$ on $7$ vertices has minimum degree $\ge 5$ (missing edges form a matching in $K_7$), hence is connected. Thus $\theta_m$ is the unique global minimizer of $f_{16}(m,\cdot)$ on $\mathcal{C}_7$.
+  \item At $\theta_{\mathrm{reg}} = (\frac{2\pi}{7},\dots,2\pi)^\top$, the identity $\csc\frac{\pi}{7} = \csc\frac{2\pi}{7} + \csc\frac{3\pi}{7}$ gives $U(\frac{1}{7}\1,\theta_{\mathrm{reg}}) = \frac{1}{7}\csc\frac{\pi}{7}$. On the $2$-dimensional Fourier subspaces $W_k$ ($k=1,2,3$) of $\1^\perp \subset \R^7$, $R(\theta_{\mathrm{reg}})$ has double eigenvalues $\mu_k = \sum_{s=1}^3 \csc(\frac{\pi s}{7})\cos(\frac{2\pi k s}{7})$ ($\mu_1 > 0$, $\mu_2, \mu_3 < 0$, so $R(\theta_{\mathrm{reg}})|_{\1^\perp}$ is invertible and $P\theta_m = \theta_m \implies m = \frac{1}{7}\1$), while $H^{(16)}(\theta_{\mathrm{reg}})$ has strictly negative double eigenvalues $\lambda_1 = \mu_1 - \frac{7}{16} < 0$, $\lambda_2 = \mu_2 < 0$, and $\lambda_3 = \mu_3 < 0$.
+  \item \emph{(Certificate~1.)} Every non-regular solution $(m,\theta_m)$ ($m \ne \frac{1}{7}\1$) satisfies
+  \begin{equation}\label{eq:cert1-bound}
+    \frac{3}{8} \;<\; \lambda + \frac{1}{16} = f_{16}(m,\theta_m) \;\le\; f_{16}(m,\hat{\theta}) \qquad \forall\, \hat{\theta} \in \mathcal{C}_7.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For any two non-adjacent vertices $u,w$ in $G^+(\theta)$, both have $\ge 5$ neighbors inside the $5$-element set $\{0,\dots,6\} \setminus \{u,w\}$, so $G^+(\theta)$ is connected and $D_\theta^2 f_{16}(m,\theta) \succ 0$ on $\mathcal{C}_7$.
+(ii) Putting $a = \frac{\pi}{7}$, product-to-sum gives $2\sin(2a)\sin(3a) = \cos a + \cos(2a) = 2\sin a(\sin 3a + \sin 2a)$, proving $\csc a = \csc 2a + \csc 3a$ and $U(\frac{1}{7}\1,\theta_{\mathrm{reg}}) = \frac{1}{14}(\csc a + \csc 2a + \csc 3a) = \frac{1}{7}\csc\frac{\pi}{7}$. Circulant diagonalization on $\Z_7$ yields $\mu_k$ for $R(\theta_{\mathrm{reg}})$ and eigenvalues $(-7, 0, 0)$ for $D(\theta_{\mathrm{reg}})$ on $(W_1, W_2, W_3)$, whence $\lambda_1 = \mu_1 - \frac{7}{16}$, $\lambda_2 = \mu_2$, $\lambda_3 = \mu_3$ (strict signs certified in $256$-bit MPFR below). If $P\theta_m = \theta_m$, then $\theta_m = \theta_{\mathrm{reg}}$ and $R(\theta_{\mathrm{reg}}) m = 2\lambda\1 \implies R(\theta_{\mathrm{reg}})(U^\top z) = 0 \implies z = 0$.
+(iii) Since $m \ne \frac{1}{7}\1$, we have $P\theta_m \ne \theta_m$, so strict convexity in~(i) gives $f_{16}(Pm,\theta_m) > f_{16}(Pm,P\theta_m)$. Because $h_{1/16}'(r) = (r^3 - 8)/(8r^2) \le 0$ on $(0,2]$, $\beta_{1/16} = h_{1/16}(2) = \frac{3}{4}$ ($\frac{1}{2}\beta_{1/16} = \frac{3}{8}$); Lemma~\ref{lem:master-dirichlet} at $c = \frac{1}{16}$ therefore forces $\lambda + \frac{1}{16} > \frac{3}{8}$.
+\end{proof}
+
+\begin{proposition}[Global potential cap, ellipsoid $\mathcal{E}_7 / D_7$, and Jensen mass floor $m_i > 0.046$]\label{prop:euc7-ellipsoid}
+Every non-regular centered co-circular central configuration $(m,\theta_m) \in \Delta_6^\circ \times \mathcal{C}_7$ ($m = \frac{1}{7}\1 + U^\top z$, $z = (x_1,y_1,x_2,y_2,x_3,y_3)^\top \in \R^6 \setminus \{0\}$) satisfies:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=1pt]
+  \item $\lambda < \frac{1}{7}\csc\frac{\pi}{7}$, and $z$ lies strictly inside the compact ellipsoid $\mathcal{E}_7$:
+  \begin{equation}\label{eq:ellipsoid}
+    \frac{\abs{\lambda_1}}{2}(x_1^2 + y_1^2) + \frac{\abs{\lambda_2}}{2}(x_2^2 + y_2^2) + \frac{\abs{\lambda_3}}{2}(x_3^2 + y_3^2)
+    \;<\; \frac{1}{7}\csc\frac{\pi}{7} - \frac{5}{16}.
+  \end{equation}
+  \item Up to $D_7$ dihedral symmetry~\eqref{eq:Dn-sector} (which preserves the solution set and~\eqref{eq:ellipsoid}, after which the fixed shift $P$ applies), we may assume $x_1 \ge 0$ and $0 \le y_1 \le \tan(\frac{\pi}{7})\, x_1$.
+  \item For every $i \in \{0,\dots,6\}$,
+  \begin{equation}\label{eq:euc7-jensen-floor}
+    0.046 \;<\; 1 - \left(\frac{2\sqrt{2}}{7}\csc\frac{\pi}{7}\right)^{2/3} \approx 0.04636455 \;<\; m_i \;<\; \frac{1}{2}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i)--(ii) Evaluating~\eqref{eq:cert1-bound} at $\hat{\theta} = \theta_{\mathrm{reg}}$ gives $\frac{3}{8} < \lambda + \frac{1}{16} \le f_{16}(m,\theta_{\mathrm{reg}}) = \frac{1}{7}\csc\frac{\pi}{7} + \frac{1}{16} - \sum_{k=1}^3 \frac{\abs{\lambda_k}}{2}(x_k^2 + y_k^2) < \frac{1}{7}\csc\frac{\pi}{7} + \frac{1}{16}$, proving both $\lambda < \frac{1}{7}\csc\frac{\pi}{7}$ and~\eqref{eq:ellipsoid}. Part~(ii) is Lemma~\ref{lem:auto-com}(iii) at $n = 7$.
+
+(iii) The upper bound $m_i < \frac{1}{2}$ is Lemma~\ref{lem:auto-com}(ii). For the lower bound, Lemma~\ref{lem:energy-jensen}(ii) at $q = 0$ gives $4\lambda = \tilde{\omega}^2 \ge L(1 - m_i, 0) = \sqrt{2}(1 - m_i)^{3/2}$. Combining this with $\lambda < \frac{1}{7}\csc\frac{\pi}{7}$ from~(i) immediately yields
+\[
+  (1 - m_i)^{3/2} \;<\; \frac{4}{\sqrt{2}\cdot 7}\csc\frac{\pi}{7} = \frac{2\sqrt{2}}{7}\csc\frac{\pi}{7},
+\]
+and raising to the $2/3$ power gives~\eqref{eq:euc7-jensen-floor} (the strict inequality $\sqrt{2}(1 - 0.046)^{3/2} > \frac{4}{7}\csc\frac{\pi}{7}$ is also independently certified at startup in both ISO~C11 and $256$-bit GNU~MPFR).
+\end{proof}
+
+\subsection{Breaking the \texorpdfstring{$1.25$}{1.25} barrier at \texorpdfstring{$c = \frac{1}{12}$}{c = 1/12} and \texorpdfstring{$7$}{7}-cycle effective resistance}\label{subsec:euc7-f12}
+
+\begin{theorem}[Mass-side decoupling at $c = \frac{1}{12}$ and segment exclusion]\label{thm:break-barrier}
+Every centered co-circular central configuration $(m,\theta_m) \in \Delta_6^\circ \times \mathcal{C}_7$ with $m \ne \frac{1}{7}\1$ satisfies
+\begin{equation}\label{eq:F12-drop}
+  F_{1/12}(Pm, \theta_m) \;<\; F_{1/12}(Pm, P\theta_m).
+\end{equation}
+Consequently, if $D_\theta^2 F_{1/12}(Pm, \gamma(t))|_{\1^\perp} \succeq 0$ for all $t \in [0,1]$ along the straight line segment $\gamma(t) := (1-t) P\theta_m + t\theta_m \in \mathcal{C}_7$, then a contradiction arises (even for boxes containing $z = 0$).
+\end{theorem}
+
+\begin{proof}
+By three-term AM--GM, $h_{1/12}(r) = \frac{1}{2r} + \frac{1}{2r} + \frac{r^2}{12} \ge 3(\frac{1}{48})^{1/3} = (\frac{9}{16})^{1/3}$ for all $r > 0$, with equality at $r = 6^{1/3} \in (0,2]$; thus $\beta_{1/12} = (\frac{9}{16})^{1/3}$. By Proposition~\ref{prop:euc7-ellipsoid}(i), $2(\lambda + \frac{1}{12}) < \frac{2}{7}\csc\frac{\pi}{7} + \frac{1}{6}$, and as certified in $256$-bit MPFR below,
+\[
+  \left(\frac{2}{7}\csc\frac{\pi}{7} + \frac{1}{6}\right)^3 \;\le\; 0.5618646855 \;<\; \frac{9}{16} = 0.5625.
+\]
+Taking cube roots gives $\frac{1}{2}\beta_{1/12} - (\lambda + \frac{1}{12}) > 0$, so Lemma~\ref{lem:master-dirichlet} at $c = \frac{1}{12}$ yields~\eqref{eq:F12-drop}. Setting $\psi(t) := F_{1/12}(Pm,\gamma(t))$ and $v := \theta_m - P\theta_m$,~\eqref{eq:Pth-arcs} gives $\psi'(0) = 0$; projecting $v$ orthogonally onto $\1^\perp$ gives $\psi''(t) = v_\perp^\top D_\theta^2 F_{1/12}(Pm,\gamma(t)) v_\perp \ge 0$, whence $F_{1/12}(Pm,\theta_m) = \psi(1) \ge \psi(0) = F_{1/12}(Pm,P\theta_m)$, contradicting~\eqref{eq:F12-drop}.
+\end{proof}
+
+\begin{remark}[Choice of $c = \frac{1}{12}$ and structural obstructions at $n \ge 8$]\label{rem:n8-obstruction}
+For $c \ge \frac{1}{16}$, $\beta_c = \frac{3}{2}(2c)^{1/3}$ and the mass-side threshold $M(c) := \frac{1}{2}\beta_c - c$ attains its global maximum $\frac{1}{2\sqrt{2}} \approx 0.353553$ at $c^* = \frac{1}{4\sqrt{2}} \approx 0.176777$. At $n = 7$, $c = \frac{1}{12}$ already clears $U_{\mathrm{reg}}(7) \approx 0.329252$ while keeping negative angle-side curvature minimal (at $\theta_{\mathrm{reg}}$, only step-$3$ chords have $\kappa < 0$, yielding a $7$-cycle load of $0.0358 \ll 1$). Although $U_{\mathrm{reg}}(8) \approx 0.350608 < \frac{1}{2\sqrt{2}} < U_{\mathrm{reg}}(9) \approx 0.369425$, two structural obstructions intervene immediately at $n = 8$: (i) $\lambda_{\max}(H^{(16)}(\theta_{\mathrm{reg},8})|_{\1^\perp}) \approx +0.082392 > 0$ destroys both the global cap $\lambda < U_{\mathrm{reg}}(8)$ and the global ellipsoid; and (ii) for $c \ge 0.14$, both step-$3$ and step-$4$ chords become negatively curved, raising the regular-octagon $8$-cycle load to $\ge 0.3425$ in $7$ dimensions. Thus $n = 7$ is the unique case beyond Wang's $n \le 6$ threshold where global negative definiteness of $H^{(16)}(\theta_{\mathrm{reg},n})|_{\1^\perp}$ and $F_c$ decoupling hold simultaneously.
+\end{remark}
+
+\begin{proposition}[$7$-Cycle parallel-path effective resistance --- Certificate~2]\label{prop:cycle-res}
+Define $\kappa(\phi) := g_{1/12}''(2\phi) = \frac{2-t^2}{8t^3} + \frac{1}{6} - \frac{t^2}{3}$ ($t = \sin\phi \in (0,1]$), which is strictly decreasing in $t \in (0,1]$ since $\frac{d\kappa}{dt} = -\frac{6-t^2}{8t^4} - \frac{2t}{3} < 0$. Suppose that for all $z \in Z$ and $t \in [0,1]$, the segment half-angles $\phi_{ij}(t) = \frac{1}{2}(\gamma_j(t) - \gamma_i(t))$ lie in $\Phi_{ij} \subset (0,\pi)$, with $\underline{\kappa}_{ij} \le \min_{\phi \in \Phi_{ij}}\kappa(\phi)$. Partition pairs into $E^+ := \{(i,j) : \underline{\kappa}_{ij} > 0\}$ and $E^- := \{(i,j) : \underline{\kappa}_{ij} \le 0\}$, and set $0 < W^+_{ij} \le \min_Z m'_i m'_j \underline{\kappa}_{ij}$ on $E^+$ and $W^-_{ij} \ge \max_Z m'_i m'_j(-\underline{\kappa}_{ij})$ on $E^-$ ($m'_r = m_{(r+1)\bmod 7}$). If all $7$ cycle edges $e_r = (r, (r+1)\bmod 7)$ lie in $E^+$ with resistances $R_r := 1/W^+_{e_r}$, and
+\begin{equation}\label{eq:tot-load}
+  \sum_{(i,j) \in E^-} W^-_{ij}\, R_{\mathrm{eff}}(i,j) \;<\; 1,
+  \qquad
+  R_{\mathrm{eff}}(i,j) := \frac{R(P_1(i,j))\, R(P_2(i,j))}{R(P_1(i,j)) + R(P_2(i,j))},
+\end{equation}
+where $P_1(i,j) = \{r : i \le r < j\}$ and $P_2(i,j) = \{0,\dots,6\} \setminus P_1(i,j)$ are the two complementary arcs of $C_7$ with $R(P) := \sum_{r \in P} R_r$, then $D_\theta^2 F_{1/12}(Pm(z),\gamma(t))|_{\1^\perp} \succ 0$ for all $z \in Z$ and $t \in [0,1]$.
+\end{proposition}
+
+\begin{proof}
+For any $v \in \1^\perp \setminus \{0\}$, setting $\mathcal{E}_{C_7}(v) := \sum_{r=0}^6 W^+_{e_r}(v_{(r+1)\bmod 7} - v_r)^2 > 0$ and dropping all non-cycle positive edges gives $v^\top D_\theta^2 F_{1/12} v \ge \mathcal{E}_{C_7}(v) - \sum_{(i,j)\in E^-} W^-_{ij}(v_j - v_i)^2$. By Cauchy--Schwarz along each complementary arc $P_1, P_2$ of $C_7$, we have $(v_j - v_i)^2 \le R(P_\ell)\,\mathcal{E}_{P_\ell}(v)$ ($\ell=1,2$). Dividing and summing yields
+\[
+  \mathcal{E}_{C_7}(v) = \mathcal{E}_{P_1}(v) + \mathcal{E}_{P_2}(v) \ge \frac{(v_j - v_i)^2}{R_{\mathrm{eff}}(i,j)},
+  \qquad
+  v^\top D_\theta^2 F_{1/12} v \ge \Big(1 - \sum_{(i,j) \in E^-} W^-_{ij} R_{\mathrm{eff}}(i,j)\Big)\mathcal{E}_{C_7}(v) > 0.
+\]
+Monotonicity of $(x^{-1}+y^{-1})^{-1}$ in $x,y > 0$ preserves validity under rigorous upper bounds on $R(P_\ell)$.
+\end{proof}
+
+\subsection{Cross-verified computation and proof of Theorem~\ref{thm:euc7-main}}\label{subsec:euc7-comp}
+
+We enclose $\mathcal{E}_7 / D_7$ in $Z_{\mathrm{root}} := [0,R_1] \times [0,Y_1] \times [-R_2,R_2]^2 \times [-R_3,R_3]^2$ with rigorous outward semi-axis upper bounds
+\[
+  R_1 \le 0.40013860, \qquad
+  Y_1 \le 0.19269660, \qquad
+  R_2 \le 0.18073248, \qquad
+  R_3 \le 0.14909097
+\]
+(exact outward binary64 endpoints logged in \texttt{\%.17g} and \texttt{\%a} format at startup), pre-bisected into $2^{10} = 1024$ root subtrees. Every box is tested by: (1) $D_7$ sector; (2) $\mathcal{E}_7$ ellipsoid; (3) mass bounds ($0.046 < m_j < \frac{1}{2}$); (4) Certificate~1 ($f_{16}(m(z),\hat{\theta}) \le \frac{3}{8}$ in centered $6 \times 6$ Fourier quadratic form); (5) Certificate~2 (Proposition~\ref{prop:circ-lock} with first-order MVT gradient enclosure at $q = 0$, followed by Proposition~\ref{prop:cycle-res}: via~\eqref{eq:Pth-arcs}, all pairwise arcs of $P\theta_{m(z)}$ are read directly from the locked pairwise arcs of $\theta_{m(z)}$, so taking the convex hull of the two locked arc intervals encloses every segment half-angle $\phi_{ij}(t) \in \Phi_{ij} \subset (0,\pi)$ along $\gamma(t)$). As in Section~\ref{subsec:hyp-results}, both verifiers check thread return codes, complete subtree exhaustion, and the binary-forest identity $V = 2L - 1024$ before returning exit code~$0$.
+
+At startup, \texttt{verify\_euc\_n7\_boost.cpp} certifies every global analytic constant in $256$-bit GNU~MPFR (including $(\frac{2}{7}\csc\frac{\pi}{7}+\frac{1}{6})^3 \le 0.561864685418265 < \frac{9}{16}$, $\mu_1 \ge 0.22824347$, $\mu_2 \le -1.02571686$, $\mu_3 \le -1.50729148$, and the Jensen floor $\sqrt{2}(1 - 0.046)^{3/2} \ge 1.31776376 > \frac{4}{7}\csc\frac{\pi}{7} \le 1.31700850$) and audits the C11 scalar Horner $\sin/\cos$ polynomials across $10^6$ points in $[-1.58, 6.50]$ against $256$-bit MPFR (maximum errors $5.556 \times 10^{-16}$ and $4.062 \times 10^{-15}$, $>12\times$ below $\mathtt{TRIG\_PAD} = 5 \times 10^{-14}$). Table~\ref{tab:euc7-verif} records the verbatim cross-verified statistics across our two implementations and three compilation/arithmetic environments.
+
+\begin{table}[t]
+\centering
+\caption{Cross-verified global branch-and-bound statistics for Euclidean Newtonian $n = 7$ ($122$ threads, $1024$ root subtrees, $0$ FMA instructions, exit code $0$ and \texttt{Integrity audit: PASSED} in all $3$ runs; $V = 2L - 1024$ holds exactly with $L = 46{,}456{,}241$ in Runs~1--2 and $L = 47{,}300{,}816$ in Run~3).}
+\label{tab:euc7-verif}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Metric} & \textbf{GCC~9.4.0} & \textbf{Clang~8.0.1} & \textbf{Boost+MPFR} \\
+\midrule
+Rounding mechanism & Bit-exact $\pm 1\ulp$ & Bit-exact $\pm 1\ulp$ & Hardware MXCSR \\
+Wall-clock time (s) & $65.460$ & $59.966$ & $142.815$ \\
+Total nodes visited ($V$) & $92{,}911{,}458$ & $92{,}911{,}458$ & $94{,}600{,}608$ \\
+Pruned ($D_7$ / $\mathcal{E}_7$ / mass) & $2{,}241{,}237$ / $17{,}107$ / $2{,}153{,}758$ & $2{,}241{,}237$ / $17{,}107$ / $2{,}153{,}758$ & $2{,}296{,}344$ / $17{,}232$ / $2{,}191{,}254$ \\
+Cert~1 ($f_{16} \le 3/8$) & $4{,}654{,}716$ & $4{,}654{,}716$ & $4{,}680{,}006$ \\
+Cert~2 ($F_{1/12}$ $7$-cycle) & $37{,}389{,}423$ & $37{,}389{,}423$ & $38{,}115{,}980$ \\
+Max tree depth & $36$ & $36$ & $36$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:euc7-main}]
+Suppose for contradiction that a non-regular centered co-circular central configuration exists at $n = 7$. As in the proof of Theorem~\ref{thm:hyp-main}(iii), $m = \frac{1}{7}\1 + U^\top z$ must have $z \ne 0$. By Lemma~\ref{lem:euc7-f16}, Proposition~\ref{prop:euc7-ellipsoid}, and Theorem~\ref{thm:break-barrier}, a $D_7$-equivalent representative $z \in Z_{\mathrm{root}}$ lies in the $D_7$ sector and $\mathcal{E}_7$, satisfies $0.046 < m_j(z) < \frac{1}{2}$, obeys $f_{16}(m(z),\hat{\theta}) > \frac{3}{8}$ for all $\hat{\theta} \in \mathcal{C}_7$, and satisfies $F_{1/12}(Pm(z),\theta_{m(z)}) < F_{1/12}(Pm(z),P\theta_{m(z)})$. By Table~\ref{tab:euc7-verif}, $z$ belongs to a leaf $Z^{(\ell)}$ of the certified partition of $Z_{\mathrm{root}}$; every leaf contradicts one of these conditions via Rules~(1)--(3), Lemma~\ref{lem:euc7-f16}(iii) (Cert~1), or Proposition~\ref{prop:circ-lock} + Proposition~\ref{prop:cycle-res} + Theorem~\ref{thm:break-barrier} (Cert~2).
+\end{proof}
+
+\section{Sharp All-\texorpdfstring{$n$}{n} Covariance Conjecture on \texorpdfstring{$\Hy^2$}{H2} and Global Monotonicity Obstruction}\label{sec:conjecture}
+
+Both our $\Hy^2$ verification (Cert~P and Cert~O in Section~\ref{sec:hyp-cap}) and our all-$n$ local spectral analysis (Proposition~\ref{prop:dipole-rigidity}) point to a remarkably clean global variational inequality governing co-circular equilibria on $\Hy^2$ for arbitrary $n \ge 3$. Let $\bar{M}(m,q) := \frac{1}{n}\sum_{i=0}^{n-1} M_i(m,\theta_{m,q},q)$ denote the mean radial force at the unique tangential equilibrium $\theta_{m,q}$, and recall $\Phi_q(m) = (m - \frac{1}{n}\1)^\top M(m,\theta_{m,q},q)$. Evaluating the local spectral ratio $-\lambda_k(n,q) / \bar{M}(\frac{1}{n}\1, q)$ numerically on a discrete parameter grid ($3 \le n \le 50$, uniformly sampled $q \in [0,1]$, and all modes $1 \le k \le \lfloor n/2 \rfloor$; numerical evidence rather than a proof over the continuous range) indicates that it remains strictly above $\frac{n}{n-1}$. This motivates:
+
+\begin{conjecture}[Sharp all-$n$ hyperbolic radial covariance inequality]\label{conj:hyp-cov}
+For every $n \ge 3$, every $q \in [0,1]$, and every $m \in \Delta_{n-1}^\circ$,
+\begin{equation}\label{eq:conj-cov}
+  -\Phi_q(m) = -\left(m - \frac{1}{n}\1\right)^\top M(m, \theta_{m,q}, q)
+  \;\ge\; \frac{n}{n - 1}\,\bar{M}(m,q)\,\norm{m - \frac{1}{n}\1}_2^2.
+\end{equation}
+\end{conjecture}
+
+In particular,~\eqref{eq:conj-cov} would immediately imply full-radius uniqueness of co-circular elliptic relative equilibria on $\Hy^2$ for \emph{all} $n \ge 3$ and all $R \in (0,\infty)$ without computer assistance.
+
+\paragraph{Uniform sharpness of the constant $\frac{n}{n-1}$ for every $q \in [0,1]$.}
+Although Conjecture~\ref{conj:hyp-cov} remains open for general $n$, the multiplicative constant $\frac{n}{n-1}$ is \emph{exact and unimprovable for every gravitational kernel $K_q$} ($q \in [0,1]$): along the simplex vertex path $m(\epsilon) := (1 - (n-1)\epsilon, \epsilon, \dots, \epsilon)^\top \in \Delta_{n-1}^\circ$ ($\epsilon \to 0^+$), we rigorously prove
+\begin{equation}\label{eq:conj-sharp-lim}
+  \lim_{\epsilon \to 0^+} \frac{-\Phi_q(m(\epsilon))}{\bar{M}(m(\epsilon),q)\,\norm{m(\epsilon) - \frac{1}{n}\1}_2^2}
+  = \frac{n}{n-1}.
+\end{equation}
+Indeed, fix $n \ge 3$, $q \in [0,1]$, and $0 < \epsilon < \min(\frac{1}{n}, (\frac{\pi}{n})^6)$, and set $d := \epsilon^{1/6} < \frac{\pi}{n}$. Construct the trial configuration $\hat{\theta} \in \widetilde{\mathcal{C}}_n$ placing body $0$ at $\hat{\theta}_0 := 0$ and the $n-1$ light bodies symmetrically around $\pi$ at $\hat{\theta}_j := \pi + (j - \frac{n}{2}) d$ ($1 \le j \le n-1$), so all light bodies lie in $(\frac{\pi}{2}, \frac{3\pi}{2})$. By Lemma~\ref{lem:Wq-energy}(i), $0 \le \widetilde{W}_q(s) \le \widetilde{W}_1(s) = \frac{(1-s^2)(1+s^2)}{4 s^4}$ for all $(s,q) \in (0,1]\times[0,1]$. For every heavy--light pair $(0,j)$, $\hat{s}_{0j} = \cos(\frac{1}{2}(j - \frac{n}{2}) d) > \cos\frac{\pi}{4} = \frac{1}{\sqrt{2}}$ and $1 - \hat{s}_{0j}^2 = \sin^2(\frac{1}{2}(j - \frac{n}{2}) d) \le \frac{n^2}{16} d^2$, whence $\widetilde{W}_q(\hat{s}_{0j}) \le 2(1 - \hat{s}_{0j}^2) \le \frac{n^2}{8} d^2$. For every light--light pair $(i,j)$ ($1 \le i < j \le n-1$), $\hat{\phi}_{ij} = \frac{1}{2}(j - i) d \in [\frac{d}{2}, \frac{\pi}{2})$ gives $\hat{s}_{ij} \ge \frac{2}{\pi}\hat{\phi}_{ij} \ge \frac{d}{\pi}$ and hence $\widetilde{W}_q(\hat{s}_{ij}) < \frac{1}{4}\hat{s}_{ij}^{-4} \le \frac{\pi^4}{4} d^{-4}$. By optimality of $\theta_{m(\epsilon),q}$ (Lemma~\ref{lem:Wq-energy}(ii)),
+\[
+  0 \;\le\; U_q\big(m(\epsilon), \theta_{m(\epsilon),q}\big)
+  \;\le\; U_q\big(m(\epsilon), \hat{\theta}\big)
+  \;\le\; (n-1)\epsilon \cdot \frac{n^2}{8} d^2 + \binom{n-1}{2}\epsilon^2 \cdot \frac{\pi^4}{4} d^{-4}
+  = O_n(\epsilon^{4/3}).
+\]
+Since every pairwise term $m_i m_j \widetilde{W}_q(s_{ij})$ in $U_q(m(\epsilon), \theta_{m(\epsilon),q})$ is non-negative and $1 - (n-1)\epsilon > \frac{1}{n}$, this forces $\widetilde{W}_q(s_{0j}) = O_n(\epsilon^{1/3})$ for every $j \ge 1$ and $\epsilon\,\widetilde{W}_q(s_{ij}) = O_n(\epsilon^{1/3})$ for every $1 \le i < j \le n-1$. By the Energy Link (Lemma~\ref{lem:Wq-energy}(iii)), $1 \le K_q(s) \le 1 + (1+3q)\widetilde{W}_q(s) \le 1 + 4\widetilde{W}_q(s)$ uniformly on $(0,1]\times[0,1]$, so
+\begin{align*}
+  0 &\;\le\; M_0 = \sum_{j=1}^{n-1} \epsilon K_q(s_{0j}) \;\le\; (n-1)\epsilon + 4\sum_{j=1}^{n-1} \epsilon\widetilde{W}_q(s_{0j}) = O_n(\epsilon) \to 0, \\
+  1 - \epsilon &\;\le\; M_j = (1 - (n-1)\epsilon) K_q(s_{0j}) + \sum_{\substack{k \ge 1 \\ k \ne j}} \epsilon K_q(s_{jk})
+  \;\le\; 1 + O_n(\epsilon^{1/3}) \to 1 \qquad (j \ge 1).
+\end{align*}
+Substituting $M_0 \to 0$ and $M_j \to 1$ ($j \ge 1$) into $-\Phi_q$, $\bar{M}$, and $\norm{m(\epsilon) - \frac{1}{n}\1}_2^2 = \frac{n-1}{n}(1 - n\epsilon)^2$ yields $-\Phi_q(m(\epsilon)) \to \frac{n-1}{n}$, $\bar{M}(m(\epsilon),q) \to \frac{n-1}{n}$, and $\norm{m(\epsilon) - \frac{1}{n}\1}_2^2 \to \frac{n-1}{n}$, establishing~\eqref{eq:conj-sharp-lim} uniformly in $q \in [0,1]$. Moreover, at $n = 3$ on the symmetric slice $m = (1 - 2\epsilon, \epsilon, \epsilon)^\top$ with $\theta_{m,q} = (0, \pi - \delta, \pi + \delta)$, direct algebra verifies~\eqref{eq:conj-cov} strictly for every $q \in [0,1]$:
+\[
+  -\Phi_q(m) - \frac{3}{2}\,\bar{M}(m,q)\norm{m - \frac{1}{3}\1}_2^2
+  = 2\epsilon^2(1 - 3\epsilon)\Big(K_q(\sin\delta) - K_q\!\Big(\cos\frac{\delta}{2}\Big)\Big) \;>\; 0
+  \qquad \forall\,\epsilon \in \big(0, \tfrac{1}{2}\big) \setminus \big\{\tfrac{1}{3}\big\},
+\]
+since tangential equilibrium $T_1 = 0$ reads $\frac{1 - 2\epsilon}{\epsilon} = \frac{T_q(2\delta)}{T_q(\pi - \delta)}$ (strictly decreasing in $\delta \in (0,\frac{\pi}{2})$ and equal to $1$ at $\delta = \frac{\pi}{3}$), forcing $\delta < \frac{\pi}{3} \iff \epsilon < \frac{1}{3}$ and $\delta > \frac{\pi}{3} \iff \epsilon > \frac{1}{3}$.
+
+A natural analytic strategy toward~\eqref{eq:conj-cov} would be to prove global negative definiteness of the symmetrized reduced Jacobian $\Sym(D_m M_{\mathrm{red}}(m,q))|_{\1^\perp} \prec 0$ throughout $\Delta_{n-1}^\circ \times [0,1]$ (extending Certificate~O globally). Remarkably, this stronger differential property is \emph{false}, even at $n = 4, q = 0$:
+
+\begin{proposition}[Certified failure of global monotonicity of $M_{\mathrm{red}}$]\label{prop:monotone-fail}
+At $n = 4$ and $q = 0$, evaluate $D_m M_{\mathrm{red}}(m,0)$ at the adjacent heavy-pair mass vector $m = (\frac{499}{1000}, \frac{499}{1000}, \frac{1}{1000}, \frac{1}{1000})^\top \in \Delta_3^\circ$. Then the symmetrized reduced Jacobian restricted to $\1^\perp$ is \emph{indefinite}:
+\begin{equation}\label{eq:prop62-adj}
+  \lambda_{\max}\!\left(\Sym\!\big(D_m M_{\mathrm{red}}(m,0)\big)\big|_{\1^\perp}\right)
+  \;\in\; [1.010334404166,\; 1.010334420000] \;>\; 0,
+\end{equation}
+whereas the global covariance functional remains strictly negative,
+\[
+  \Phi_0(m) \;\in\; [-0.458954930887,\; -0.458954930881] \;<\; 0.
+\]
+By contrast, at the alternating mass vector $m_{\mathrm{alt}} = (\frac{499}{1000}, \frac{1}{1000}, \frac{499}{1000}, \frac{1}{1000})^\top$, the unique tangential equilibrium is exact $\theta_{\mathrm{reg},4}$ and satisfies $\lambda_{\max}(\Sym(D_m M_{\mathrm{red}}(m_{\mathrm{alt}},0))|_{\1^\perp}) \le -1.001888 < 0$ with $\Phi_0(m_{\mathrm{alt}}) \in [-0.453457240647, -0.453457240645] < 0$.
+\end{proposition}
+
+\begin{proof}
+At $q = 0$, $C = \frac{1}{2} B^\top$, so $U\Sym(D_m M_{\mathrm{red}})U^\top = U(D_m M - \frac{1}{2} B^\top H_\theta^+ B)U^\top =: Q$. All enclosures are rigorously certified in Boost.Interval hardware directed rounding at startup of \texttt{verify\_hyp\_boost.cpp} ($n = 4$):
+(i) For $m = (\frac{499}{1000}, \frac{499}{1000}, \frac{1}{1000}, \frac{1}{1000})^\top$, a $3 \times 3$ interval Krawczyk operator on $T_0 = T_1 = T_2 = 0$ (with $\theta_3 = 2\pi$) locks $\theta_m \in \mathcal{C}_4$ to radius $< 10^{-12}$, directly enclosing $\Phi_0(m)$. Next, a $4 \times 4$ interval Krawczyk linear solver encloses $W := (H_\theta + \1\1^\top)^{-1}(B U^\top) = H_\theta^+(B U^\top)$ (valid since $B U^\top$ has columns in $\1^\perp$), yielding an interval matrix enclosure $Q_{\mathrm{iv}} \ni Q$. Evaluating the Rayleigh quotient $v^\top Q_{\mathrm{iv}} v$ at the unit vector $v = (-\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}, 0)^\top$ certifies the lower bound in~\eqref{eq:prop62-adj}, while interval Cholesky factorization of $1.01033442\, I_3 - \operatorname{mid}(Q_{\mathrm{iv}}) - r_F I_3 \succ 0$ (where $r_F \ge \norm{Q - \operatorname{mid}(Q_{\mathrm{iv}})}_F$) certifies the upper bound via Weyl's inequality. To certify indefiniteness (existence of a strictly negative eigenvalue), take $u := e_0 - e_1 \in \1^\perp$; since $(D_m M)_{00} = (D_m M)_{11} = 0$, $(D_m M)_{01} = K_0(s_{01}) \ge 1$, and $H_\theta^+ \succeq 0$, we immediately obtain
+\[
+  u^\top \Sym\!\big(D_m M_{\mathrm{red}}(m,0)\big) u
+  = -2 K_0(s_{01}) - \frac{1}{2}(B u)^\top H_\theta^+ (B u)
+  \;\le\; -2 K_0(s_{01}) < 0,
+\]
+so $\Sym(D_m M_{\mathrm{red}}(m,0))|_{\1^\perp}$ has both strictly positive and strictly negative eigenvalues.
+(ii) For $m_{\mathrm{alt}}$, dihedral symmetry forces $T_i(m_{\mathrm{alt}}, \theta_{\mathrm{reg},4}, 0) = 0$ identically; evaluating the variational Schur upper bound $Q \preceq U D_m M U^\top - \frac{1}{2}(L^\top B U^\top + U B^\top L - L^\top H_\theta L)$ (for a float trial $L \in \R^{4\times 3}$) and certifying $-1.001888\, I_3 - Q_{\mathrm{ub}} \succ 0$ via Weyl--Cholesky yields $\lambda_{\max} \le -1.001888 < 0$.
+\end{proof}
+
+Proposition~\ref{prop:monotone-fail} explains geometrically why our $\Hy^2$ computer-assisted proof cleanly splits the simplex into an inner region certified via the differential operator $D_m M_{\mathrm{red}}$ (Cert~O) and an outer region certified directly via $\Phi_q(m) < 0$ / $M_i \ne M_j$ (Cert~P) and Energy--Jensen / bipartite gap-sum exclusion (Cert~E/G), and shows that any future all-$n$ proof of Conjecture~\ref{conj:hyp-cov} must operate directly on the global functional $\Phi_q$ rather than via global monotonicity of $M_{\mathrm{red}}$.
+
+\appendix
+\section{Rigorous IEEE-754 Outward Rounding and Wilkinson Trigonometric Bound}\label{app:interval}
+
+Both zero-dependency ISO~C11 verifiers (\texttt{prove\_hyp\_n456.c} via \texttt{iv\_core.h}, and \texttt{prove\_euc\_n7.c}) are compiled under strict IEEE-754 binary64 round-to-nearest-even semantics~\cite{IEEE754} using the flags \texttt{-std=c11}, \texttt{-O2}, \texttt{-fno-fast-math}, and \texttt{-ffp-contract=off} (disabling FMA contraction) and abort immediately on any non-finite value.
+
+\begin{lemma}[Bit-exact outward rounding]\label{lem:outward}
+Under IEEE-754 binary64 round-to-nearest-even arithmetic with FMA contraction disabled, every primitive operation $y = \fl(a \circ b)$ ($\circ \in \{+,-,\times,/\}$) and $y = \fl(\sqrt{a})$ producing a finite result $y$ obeys $\abs{y - y_{\mathrm{exact}}} \le \frac{1}{2}\ulp(y)$. Defining $\operatorname{rd\_dn}(y) := \operatorname{nextafter}(y,-\infty)$ and $\operatorname{rd\_up}(y) := \operatorname{nextafter}(y,+\infty)$ (implemented by $\pm 1$ on the \texttt{uint64\_t} bit pattern, mapping $\pm 0.0$ to $-2^{-1074}$ for $\operatorname{rd\_dn}$ and $+2^{-1074}$ for $\operatorname{rd\_up}$, and verified against \texttt{nextafter} at startup), we have $\operatorname{rd\_dn}(y) < y_{\mathrm{exact}} < \operatorname{rd\_up}(y)$ strictly for every finite $y$.
+\end{lemma}
+
+\begin{proof}
+If $y = 2^k > 0$ is a normal power of two with $k > -1022$, then $\operatorname{rd\_dn}(2^k) = 2^k - 2^{k-53} < 2^k - 2^{k-54} \le y_{\mathrm{exact}} \le 2^k + 2^{k-53} < 2^k + 2^{k-52} = \operatorname{rd\_up}(2^k)$; at the smallest normal $y = 2^{-1022}$ ($k = -1022$), the spacing is $2^{-1074}$ on both sides, so $\operatorname{rd\_dn}(2^{-1022}) = 2^{-1022} - 2^{-1074} < 2^{-1022} - 2^{-1075} \le y_{\mathrm{exact}} \le 2^{-1022} + 2^{-1075} < 2^{-1022} + 2^{-1074} = \operatorname{rd\_up}(2^{-1022})$. If $y > 0$ is not a power of two (including subnormals), $\operatorname{rd\_dn}(y) = y - \ulp(y) < y - \frac{1}{2}\ulp(y) \le y_{\mathrm{exact}} \le y + \frac{1}{2}\ulp(y) < y + \ulp(y) = \operatorname{rd\_up}(y)$. Negation symmetry handles $y < 0$, and for $y = \pm 0.0$, $\abs{y_{\mathrm{exact}}} \le 2^{-1075} < 2^{-1074}$.
+\end{proof}
+
+\begin{lemma}[Certified polynomial trigonometric enclosures]\label{lem:trig-pad}
+Set $C_\pi := 3.141592653589793116 < \pi$ and $C_{2\pi} := 2 C_\pi < 2\pi$. For any binary64 input $x \in [-1.58, 6.50]$, define $\hat{u} := x$ ($x \le 1.58$), $\fl(C_\pi - x)$ ($1.58 < x \le 4.72$), or $\fl(x - C_{2\pi})$ ($4.72 < x \le 6.50$). Evaluate the $9$-stage Horner recurrences $\hat{a}_0 = 0$, $\hat{u}_2 = \fl(\hat{u}\cdot\hat{u})$, and
+\[
+  \hat{a}_k = \fl\!\big(\fl(\fl(1 - \hat{a}_{k-1})\cdot\hat{u}_2)/d_k\big) \quad (k=1,\dots,9),
+  \qquad
+  \begin{aligned}
+    d^{\sin} &= (342,272,210,156,110,72,42,20,6), \\
+    d^{\cos} &= (306,240,182,132,90,56,30,12,2),
+  \end{aligned}
+\]
+setting $\widehat{P}_{\sin}(\hat{u}) = \fl(\hat{u}\cdot\fl(1-\hat{a}_9))$ and $\widehat{P}_{\cos}(\hat{u}) = \fl(1-\hat{a}_9)$, and returning $v_{\sin}(x) = \widehat{P}_{\sin}(\hat{u})$ and $v_{\cos}(x) = \pm \widehat{P}_{\cos}(\hat{u})$ (with a minus sign on $(1.58, 4.72]$). Then for all $x \in [-1.58, 6.50]$,
+\begin{equation}\label{eq:trig-pad-bound}
+  \abs{v_{\sin}(x) - \sin(x)} < 1.7 \times 10^{-15},
+  \qquad
+  \abs{v_{\cos}(x) - \cos(x)} < 5.7 \times 10^{-15}
+  \;<\; \mathtt{TRIG\_PAD} := 5.0 \times 10^{-14}.
+\end{equation}
+Padding endpoints by $\pm\mathtt{TRIG\_PAD}$ (rounded outward), testing intersection against outward-rounded enclosing intervals for all stationary points in $[-1.58, 6.50]$ ($-\frac{\pi}{2}, \frac{\pi}{2}, \frac{3\pi}{2}$ for $\sin$; $0, \pi, 2\pi$ for $\cos$), and clamping to $[-1, 1]$ yields rigorous enclosures \texttt{iv\_sin} and \texttt{iv\_cos} with zero reliance on \texttt{libm}.
+\end{lemma}
+
+\begin{proof}
+Let $u_{\mathrm{m}} := 2^{-53} \approx 1.11023 \times 10^{-16}$~\cite{Higham2002} and $u_{\mathrm{exact}}$ be the exact reduced angle ($\abs{u_{\mathrm{exact}}} \le 1.58$). Range reduction satisfies $\abs{C_{2\pi} - 2\pi} < 2.45\times 10^{-16}$; moreover, since both $\abs{C_\pi - x} < 1.58 < 2$ and $\abs{x - C_{2\pi}} < 1.57 < 2$, the floating-point subtraction rounding error is at most $\frac{1}{2}\ulp(1.58) = 2^{-53} < 1.12\times 10^{-16}$ (and is in fact zero by Sterbenz's lemma on $[3.15, 6.50]$). Since $\sin$ and $\cos$ are $1$-Lipschitz, $\varepsilon_{\mathrm{red}} := \abs{\operatorname{trig}(u_{\mathrm{exact}}) - \operatorname{trig}(\hat{u})} \le \abs{u_{\mathrm{exact}} - \hat{u}} < 3.57\times 10^{-16}$ and $\abs{\hat{u}} < 1.581$, $\hat{u}^2 < 2.5$. Alternating Taylor truncation obeys $\varepsilon_{\mathrm{trunc}}^{\sin} \le 1.581^{21}/21! < 2.95\times 10^{-16}$ and $\varepsilon_{\mathrm{trunc}}^{\cos} \le 1.581^{20}/20! < 3.92\times 10^{-15}$. For exact Horner iterates $a_k$, $d_k \ge 12$ ($1 \le k \le 8$) gives $0 \le a_k \le 2.5/12 < 0.21$, so $1 - a_{k-1} \in [0,1]$ for $1 \le k \le 9$. Setting $E_k := \abs{\hat{a}_k - a_k}$ ($E_0 = 0$) and assuming inductively $E_{k-1} \le 10^{-12}$, the three operations at stage $k$ yield $E_k < (2.5 E_{k-1} + 10.1 u_{\mathrm{m}}) / d_k$. Since $(2.5(0.4)+10.1)/30 = 0.37 < 0.4$, induction gives $E_k \le 0.4 u_{\mathrm{m}}$ ($1 \le k \le 7$), $E_8 < 0.93 u_{\mathrm{m}}$ ($d_8 \ge 12$), $E_9^{\cos} < 6.22 u_{\mathrm{m}}$ ($\varepsilon_{\mathrm{round}}^{\cos} < 9.5\times 10^{-16}$), and $E_9^{\sin} < 2.08 u_{\mathrm{m}}$ ($\varepsilon_{\mathrm{round}}^{\sin} < 7.3\times 10^{-16}$). Summing $\varepsilon_{\mathrm{red}} + \varepsilon_{\mathrm{trunc}} + \varepsilon_{\mathrm{round}}$ yields $< 1.39 \times 10^{-15} < 1.7 \times 10^{-15}$ for $\sin$ and $< 5.23 \times 10^{-15} < 5.7 \times 10^{-15}$ for $\cos$, proving~\eqref{eq:trig-pad-bound} with a $>9\times$ margin below $\mathtt{TRIG\_PAD}$.
+\end{proof}
+
+\paragraph{Artifact availability and SHA-256 manifest.}
+All five source files and all twelve verbatim execution logs ($9$ runs for $\Hy^2$ $n=4,5,6$ and $3$ runs for Euclidean $n=7$) are publicly archived at \url{https://github.com/nut109/cocircular-rigidity-hyperbolic-nbody} and packaged alongside this manuscript with the following SHA-256 checksums:
+\begin{itemize}[leftmargin=2em, itemsep=1pt]
+  \item \texttt{iv\_core.h}: {\footnotesize\texttt{4eb66acb3c2f89d8baeb84cda140d7bba69a2ffe7f96d2707cead0e49734b10b}}
+  \item \texttt{prove\_hyp\_n456.c}: {\footnotesize\texttt{fc6a498437458caedbfbe86622b4526a55926af15d67399cd9b29c6060233d5c}}
+  \item \texttt{verify\_hyp\_boost.cpp}: {\footnotesize\texttt{b6ef88b46ce6e9845a886a6d68e9ee5d5519c4b8f507ef938dc08b84d4a9516e}}
+  \item \texttt{prove\_euc\_n7.c}: {\footnotesize\texttt{446a6acb44dd3bc48aa3a812d62fb607a822e75f035332f639d218f99f55c098}}
+  \item \texttt{verify\_euc\_n7\_boost.cpp}: {\footnotesize\texttt{533b7ee21f421f710ea5ecc39d8af8400e75e17e6f42b66d87a1a7e422cd34e0}}
+\end{itemize}
+
+\begin{thebibliography}{16}
+
+\bibitem{ACS2012}
+A.~Albouy, H.~E.~Cabral, and A.~A.~Santos,
+\emph{Some problems on the classical $n$-body problem},
+Celestial Mech.\ Dynam.\ Astronom.\ \textbf{113} (2012), 369--375.
+
+\bibitem{BoostInterval2006}
+H.~Br\"onnimann, G.~Melquiond, and S.~Pion,
+\emph{The design of the Boost interval arithmetic library},
+Theoret.\ Comput.\ Sci.\ \textbf{351} (2006), 111--118.
+
+\bibitem{Chenciner2001}
+A.~Chenciner,
+\emph{Are there perverse choreographies?},
+in \emph{New Advances in Celestial Mechanics and Hamiltonian Systems},
+Kluwer/Plenum, 2004, pp.~63--76.
+
+\bibitem{Diacu2012TAMS}
+F.~Diacu,
+\emph{Polygonal homographic orbits of the curved $n$-body problem},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{364} (2012), no.~5, 2783--2802.
+
+\bibitem{Diacu2012Book}
+F.~Diacu,
+\emph{Relative Equilibria of the Curved $N$-Body Problem},
+Atlantis Studies in Dynamical Systems, Vol.~1, Atlantis Press, Paris, 2012.
+
+\bibitem{Diacu2015}
+F.~Diacu,
+\emph{Bifurcations of the Lagrangian orbits from the classical to the curved $3$-body problem},
+arXiv:1508.06043, 2015.
+
+\bibitem{DPCS2012}
+F.~Diacu, E.~P\'erez-Chavela, and M.~Santoprete,
+\emph{The $n$-body problem in spaces of constant curvature. Part~I: Relative equilibria},
+J.\ Nonlinear Sci.\ \textbf{22} (2012), 247--266.
+
+\bibitem{MPFR2007}
+L.~Fousse, G.~Hanrot, V.~Lef\`evre, P.~P\'elissier, and P.~Zimmermann,
+\emph{MPFR: A multiple-precision binary floating-point library with correct rounding},
+ACM Trans.\ Math.\ Softw.\ \textbf{33} (2007), Article~13.
+
+\bibitem{Hampton2005}
+M.~Hampton,
+\emph{Co-circular configurations in the four-body problem},
+in \emph{Equadiff 2003: Proceedings of the International Conference on Differential Equations},
+World Scientific, 2005, pp.~993--998.
+
+\bibitem{Higham2002}
+N.~J.~Higham,
+\emph{Accuracy and Stability of Numerical Algorithms}, 2nd ed.,
+SIAM, Philadelphia, 2002.
+
+\bibitem{IEEE754}
+IEEE Computer Society,
+\emph{IEEE Standard for Floating-Point Arithmetic (IEEE Std 754-2019)},
+IEEE, 2019.
+
+\bibitem{LV2015}
+J.~Llibre and C.~Valls,
+\emph{The co-circular central configurations of the $5$-body problem},
+J.\ Dynam.\ Differential Equations \textbf{27} (2015), 55--67.
+
+\bibitem{TZ2024}
+Z.~Tang and S.~Zhu,
+\emph{On the nonexistence of centered co-circular central configurations with three unequal masses},
+arXiv:2407.04702, 2024.
+
+\bibitem{Wang2023}
+Z.~Wang,
+\emph{On the centered co-circular central configurations for the $n$-body problem},
+J.\ Differential Equations \textbf{361} (2023), 376--390.
+
+\bibitem{Wu2026}
+C.-Y.~Wu,
+\emph{Centered cocircular central configurations for homogeneous and logarithmic potentials},
+preprint (\url{https://hexagonmath.org/2611.00760v1}) and Lean~4 formalization (GitHub repository \texttt{andersonwu2000/\allowbreak Asterism-formalizations}, tag \texttt{acs12-2026-11-20}), November 2026.
+
+\bibitem{Zhu2014}
+S.~Zhu,
+\emph{Eulerian relative equilibria of the curved $3$-body problems in $\mathbf{S}^2$},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{142} (2014), no.~8, 2837--2848.
+
+\end{thebibliography}
+
+\end{document}

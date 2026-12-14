@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# LaTeX build artifacts (keep logs/*.log tracked!)
+paper/*.aux
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc
+
+# Compiled C / C++ verification binaries
+code/prove_hyp_n456_gcc
+code/prove_hyp_n456_clang
+code/verify_hyp_boost
+code/prove_euc_n7_gcc
+code/prove_euc_n7_clang
+code/verify_euc_n7_boost
+code/*.o
+code/*.out
