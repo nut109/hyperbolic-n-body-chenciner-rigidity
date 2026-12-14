@@ -34,7 +34,7 @@ hyperbolic-n-body-chenciner-rigidity/
 ├── .zenodo.json                    # Archival metadata (authors, MSC 2020, keywords)
 ├── LICENSE                         # MIT License (code & logs); manuscript under CC BY 4.0
 ├── Makefile                        # One-command build, FMA audit, checksums, and verification
-├── SHA256SUMS                      # Verbatim SHA-256 manifest for all 5 source files & 12 logs
+├── SHA256SUMS                      # Verbatim SHA-256 manifest for all 5 source files, 1 script & 12 logs
 ├── .gitignore
 ├── paper/
 │   ├── main.tex                    # Complete 24-page LaTeX manuscript (0 warnings, 0 overfulls)
@@ -69,7 +69,7 @@ hyperbolic-n-body-chenciner-rigidity/
 All six binaries compile under strict IEEE-754 binary64 arithmetic with FMA contraction explicitly disabled (`-fno-fast-math -ffp-contract=off`). Concurrency uses ISO C11 `<stdatomic.h>` acquire/release atomics and mutexes (C) or `std::atomic` and `std::vector<uint8_t>` flags (C++17), with mandatory post-run checks of thread return codes, task-pool drain, and the exact binary-forest identity $V = 2L - N_{\mathrm{sub}}$.
 
 ```bash
-# 1. Verify SHA-256 integrity of all 5 source files and 12 verbatim logs
+# 1. Verify SHA-256 integrity of all 5 source files, 1 sampling script, and 12 verbatim logs
 make sha256
 
 # 2. Build all 6 binaries and verify 0 FMA instructions across every binary
@@ -151,9 +151,9 @@ In all 12 runs, `Integrity audit : PASSED` is enforced at exit, the exact binary
 
 ## SHA-256 Manifest
 
-Run `make sha256` (or `sha256sum -c SHA256SUMS`) to verify all 17 artifact files:
+Run `make sha256` (or `sha256sum -c SHA256SUMS`) to verify all 18 artifact files:
 
-### Source Files (`code/`)
+### Source Files (`code/`) and Scripts (`scripts/`)
 
 | File | SHA-256 |
 |---|---|
@@ -162,6 +162,7 @@ Run `make sha256` (or `sha256sum -c SHA256SUMS`) to verify all 17 artifact files
 | `code/verify_hyp_boost.cpp` | `b6ef88b46ce6e9845a886a6d68e9ee5d5519c4b8f507ef938dc08b84d4a9516e` |
 | `code/prove_euc_n7.c` | `446a6acb44dd3bc48aa3a812d62fb607a822e75f035332f639d218f99f55c098` |
 | `code/verify_euc_n7_boost.cpp` | `533b7ee21f421f710ea5ecc39d8af8400e75e17e6f42b66d87a1a7e422cd34e0` |
+| `scripts/check_conjecture61.py` | `71dfa8a4fcea2fe5cfd879487b65b505a74b28c19ba204b81e0bcc62e1a839bd` |
 
 ### Verbatim Verification Logs (`logs/`)
 

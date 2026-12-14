@@ -1036,13 +1036,14 @@ Cert~2 (Prop.~\ref{prop:circ-lock},~\ref{prop:cycle-res}, Thm.~\ref{thm:break-ba
 \end{table}
 
 \paragraph{Artifact availability and SHA-256 manifest.}
-All five source files, all twelve verbatim stdout logs ($9$ runs for $\Hy^2$ $n=4,5,6$ and $3$ runs for Euclidean $n=7$), the Section~\ref{sec:conjecture} $60$-digit sampling script (\texttt{scripts/check\_conjecture61.py}), a one-command build/FMA-audit/verification \texttt{Makefile}, a verbatim \texttt{SHA256SUMS} manifest, and Zenodo archival metadata (\texttt{.zenodo.json}, \texttt{CITATION.cff}) are archived at \url{https://github.com/nut109/hyperbolic-n-body-chenciner-rigidity} and packaged alongside this manuscript as ancillary files (with permanent Zenodo DOI archival configured for release tagging). Note that the archived logs record raw program stdout without embedded compiler/host/commit headers; independent verification rests on rebuilding and executing the source files directly via \texttt{make build check-fma verify-all-logged}. The five source files match the following SHA-256 checksums:
+All five source files, all twelve verbatim stdout logs ($9$ runs for $\Hy^2$ $n=4,5,6$ and $3$ runs for Euclidean $n=7$), the Section~\ref{sec:conjecture} $60$-digit sampling script (\texttt{scripts/check\_conjecture61.py}), a one-command build/FMA-audit/verification \texttt{Makefile}, a verbatim \texttt{SHA256SUMS} manifest, and Zenodo archival metadata (\texttt{.zenodo.json}, \texttt{CITATION.cff}) are archived at \url{https://github.com/nut109/hyperbolic-n-body-chenciner-rigidity} and packaged alongside this manuscript as ancillary files (with permanent Zenodo DOI archival configured for release tagging). Note that the archived logs record raw program stdout without embedded compiler/host/commit headers; independent verification rests on rebuilding and executing the source files directly via \texttt{make build check-fma verify-all-logged}. The five C/C++ source files and sampling script match the following SHA-256 checksums:
 \begin{itemize}[leftmargin=2em, itemsep=0pt, topsep=2pt, parsep=0pt]
   \item \texttt{iv\_core.h}: {\footnotesize\texttt{4eb66acb3c2f89d8baeb84cda140d7bba69a2ffe7f96d2707cead0e49734b10b}}
   \item \texttt{prove\_hyp\_n456.c}: {\footnotesize\texttt{fc6a498437458caedbfbe86622b4526a55926af15d67399cd9b29c6060233d5c}}
   \item \texttt{verify\_hyp\_boost.cpp}: {\footnotesize\texttt{b6ef88b46ce6e9845a886a6d68e9ee5d5519c4b8f507ef938dc08b84d4a9516e}}
   \item \texttt{prove\_euc\_n7.c}: {\footnotesize\texttt{446a6acb44dd3bc48aa3a812d62fb607a822e75f035332f639d218f99f55c098}}
   \item \texttt{verify\_euc\_n7\_boost.cpp}: {\footnotesize\texttt{533b7ee21f421f710ea5ecc39d8af8400e75e17e6f42b66d87a1a7e422cd34e0}}
+  \item \texttt{scripts/check\_conjecture61.py}: {\footnotesize\texttt{71dfa8a4fcea2fe5cfd879487b65b505a74b28c19ba204b81e0bcc62e1a839bd}}
 \end{itemize}
 
 {\small
