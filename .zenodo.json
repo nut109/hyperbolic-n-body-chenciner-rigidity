@@ -1,6 +1,6 @@
 {
   "title": "Variational and Computer-Assisted Rigidity of Co-Circular Elliptic Relative Equilibria on H^2 (n <= 6) and in the Euclidean Newtonian 7-Body Problem",
-  "description": "Manuscript, two independent FMA-free interval-arithmetic verification implementations (zero-dependency ISO C11 and C++17 Boost.Interval + 256-bit GNU MPFR), and all 12 verbatim cross-verified execution logs establishing full-radius rigidity of concentric co-circular elliptic relative equilibria on the hyperbolic plane H^2 for n = 3, 4, 5, 6 and an independent variational and certified proof of Chenciner's problem (ACS Problem 12) at Euclidean Newtonian n = 7. MSC 2020: 70F10 (Primary); 65G20, 65G40 (Secondary).",
+  "description": "Manuscript, two FMA-free interval-arithmetic verification implementations with independent arithmetic layers (zero-dependency ISO C11 and C++17 Boost.Interval + 256-bit GNU MPFR), and all 12 verbatim cross-verified execution logs establishing full-radius rigidity of concentric co-circular elliptic relative equilibria on the hyperbolic plane H^2 for n = 3, 4, 5, 6 and an independent variational and certified proof of Chenciner's problem (ACS Problem 12) at Euclidean Newtonian n = 7. MSC 2020: 70F10 (Primary); 65G20, 65G40 (Secondary).",
   "upload_type": "software",
   "license": "MIT",
   "creators": [

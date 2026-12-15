@@ -24,6 +24,7 @@
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{remark}[theorem]{Remark}
+\newtheorem*{remarkx}{Remark}
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\C}{\mathbb{C}}
@@ -51,7 +52,7 @@ We establish two rigidity theorems for co-circular relative equilibria of the $n
   \item \emph{Full-radius rigidity on the hyperbolic plane $\Hy^2$ ($n = 3,4,5,6$).} Under the compactification $q := \sinh^2 R / (1 + \sinh^2 R) \in (0,1)$, whose closure $[0,1]$ unites the Euclidean Newtonian limit ($q = 0$) with the asymptotic $\alpha = 4$ power-law limit ($q = 1$), we study co-circular elliptic relative equilibria of $n \ge 3$ positive masses moving along a common hyperbolic circle of radius $R \in (0,\infty)$ centered at the rotation fixed point. We prove that every such equilibrium automatically has vanishing extrinsic Euclidean center of mass $\sum_{i=0}^{n-1} m_i e^{\mathrm{i}\theta_i} = 0$, satisfies $m_i < \frac{1}{2}$, and obeys the sharp universal angular gap bound $\Delta_i \le \frac{2\pi}{3}$. This immediately yields a short, purely analytic proof of full-radius uniqueness for $n = 3$. For $n = 4, 5, 6$, combining a cancellation-free tangential potential, an Energy--Jensen inequality, bipartite log-convex gap-sum exclusion ($n = 6$), normalized graph-Laplacian angle locking, and a zero-inversion edge-sum Schur complement certificate near the regular $n$-gon proves that the equal-mass regular $n$-gon is the unique concentric co-circular elliptic relative equilibrium for all $R \in (0,\infty)$ (i.e., $q \in (0,1)$, together with the limiting cases $q = 0, 1$). By contrast, on the sphere $\Sp^2$ ($q < 0$), rigidity already fails at $n = 3$ via an explicit closed-form algebraic family of non-regular isosceles equilibria for every $\sin R \in [\frac{4}{5}, 1) \setminus \{\sqrt{\frac{2}{3}}\}$.
   \item \emph{Independent variational and certified proof of Chenciner's problem at Euclidean Newtonian $n = 7$.} Decoupling Wang's dual functional $F_c = U + c I$ between $c = \frac{1}{16}$ (global ellipsoid cap) and $c = \frac{1}{12}$ (cyclic-shift Dirichlet lower bound) breaks Wang's (2023) $1.25$ mass-side barrier via $(\frac{2}{7}\csc\frac{\pi}{7} + \frac{1}{6})^3 < \frac{9}{16}$; paired with a $7$-cycle effective-resistance convexity certificate and certified interval branch-and-bound, this yields a self-contained proof of uniqueness of the equal-mass regular heptagon via analytic reduction and certified computation, providing an independent verification complementary to the recent preprint and Lean~4 formalization of Wu (2026).
 \end{enumerate}
-All computer-assisted certificates are independently cross-verified by two distinct implementations executed across three FMA-free compilation and arithmetic environments (zero-dependency ISO~C11 with Wilkinson-certified polynomial trigonometry under two compilers, and C++17 Boost.Interval hardware directed rounding paired with $256$-bit GNU~MPFR).
+All computer-assisted certificates are cross-verified by two implementations with independent arithmetic layers, run across three FMA-free compilation and arithmetic environments (zero-dependency ISO~C11 with Wilkinson-certified polynomial trigonometry under two compilers, and C++17 Boost.Interval hardware directed rounding paired with $256$-bit GNU~MPFR); the C++ verifier is a port of the same certificate logic, so the cross-check guards against errors in the rounding and trigonometric layers, not against a shared logical error.
 
 \medskip\noindent
 \textbf{2020 Mathematics Subject Classification.} 70F10 (Primary); 65G20, 65G40 (Secondary).
@@ -62,9 +63,9 @@ All computer-assisted certificates are independently cross-verified by two disti
 
 \section{Introduction and Main Results}\label{sec:intro}
 
-In the classical planar Newtonian $n$-body problem with strictly positive masses $m_0,\dots,m_{n-1} > 0$, a central configuration $(m,q)$ satisfies $\sum_{j\ne i} m_j(q_j-q_i)/\norm{q_j-q_i}^3 = -\lambda(q_i - q_{\mathrm{cm}})$ and generates rigidly rotating relative equilibria. In 2001, Alain Chenciner~\cite{Chenciner2001} asked whether the regular $n$-gon with equal masses is the unique \emph{centered co-circular} central configuration (all bodies on a common circle whose center is $q_{\mathrm{cm}}$)---recorded as Problem~12 of the Albouy--Cabral--Santos list~\cite{ACS2012}. Following the classical $n = 3$ case, Hampton~\cite{Hampton2005} settled $n = 4$, Llibre and Valls~\cite{LV2015} settled $n = 5$, and Zhiqiang Wang~\cite{Wang2023} settled all $n \le 6$ for Newtonian gravity (and general power-law potentials $U_\alpha$ satisfying $\frac{1}{n}\sum_{j=1}^{n-1}\csc^\alpha\frac{j\pi}{n} \le 1 + \frac{\alpha}{4}$). At Newtonian $n = 7$, however, $\frac{1}{7}\sum_{j=1}^6\csc\frac{j\pi}{7} = \frac{4}{7}\csc\frac{\pi}{7} \approx 1.31701 > 1.25$, blocking Wang's global criterion; partial progress for $n-3$ equal masses was obtained by Tang and Zhu~\cite{TZ2024}. Very recently, Chih-Yao Wu~\cite{Wu2026} posted an unrefereed preprint and Lean~4 formalization establishing rigidity for all $n \ge 2$ and all homogeneous and logarithmic Euclidean potentials ($\alpha \ge 0$) via periodic lifting to the real line and positive integral-kernel quadrature.
+In the classical planar Newtonian $n$-body problem with strictly positive masses $m_0,\dots,m_{n-1} > 0$, a central configuration $(m,q)$ satisfies $\sum_{j\ne i} m_j(q_j-q_i)/\norm{q_j-q_i}^3 = -\lambda(q_i - q_{\mathrm{cm}})$ and generates rigidly rotating relative equilibria. In 2001, Alain Chenciner~\cite{Chenciner2001} asked whether the regular $n$-gon with equal masses is the unique \emph{centered co-circular} central configuration (all bodies on a common circle whose center is $q_{\mathrm{cm}}$)---recorded as Problem~12 of the Albouy--Cabral--Santos list~\cite{ACS2012}. Following the classical $n = 3$ case, Hampton~\cite{Hampton2005} settled $n = 4$, Llibre and Valls~\cite{LV2015} settled $n = 5$, and Zhiqiang Wang~\cite{Wang2023} settled all $n \le 6$ for Newtonian gravity (and general power-law potentials $U_\alpha$ satisfying $\frac{1}{n}\sum_{j=1}^{n-1}\csc^\alpha\frac{j\pi}{n} \le 1 + \frac{\alpha}{4}$). At Newtonian $n = 7$, however, $\frac{1}{7}\sum_{j=1}^6\csc\frac{j\pi}{7} = \frac{4}{7}\csc\frac{\pi}{7} \approx 1.31701 > 1.25$, blocking Wang's global criterion. For every $n$, Cors, Hall, and Roberts~\cite{CHR2014} proved that each ordering of the masses admits at most one centered co-circular central configuration, and Hampton~\cite{Hampton2016} established local uniqueness of the equal-mass regular $n$-gon; partial results under equal-mass assumptions on all but one, two, or three of the bodies were obtained by Corbera and Valls~\cite{CV2019} and by Tang and Zhu~\cite{TZ2024Perturb,TZ2024}. Very recently, Chih-Yao Wu~\cite{Wu2026} posted an unrefereed preprint and Lean~4 formalization establishing rigidity for all $n \ge 2$ and all homogeneous and logarithmic Euclidean potentials ($\alpha \ge 0$) via periodic lifting to the real line and positive integral-kernel quadrature. If confirmed, Wu's theorem contains Theorem~\ref{thm:euc7-main} below, as well as the two Euclidean endpoint cases $q = 0$ ($\alpha = 1$) and $q = 1$ ($\alpha = 4$) of Theorem~\ref{thm:hyp-main} for every $n$; it does not address the curved range $q \in (0,1)$.
 
-The natural geometric generalization of the $n$-body problem to spaces of constant Gaussian curvature $\kappa \in \{-1, +1\}$---the hyperbolic plane $\Hy^2$ and the sphere $\Sp^2$, governed by the intrinsic cotangent potential $\sum_{i<j} m_i m_j \coth d_{ij}$ on $\Hy^2$ and $\sum_{i<j} m_i m_j \cot d_{ij}$ on $\Sp^2$---was developed systematically by Diacu, P\'erez-Chavela, and Santoprete~\cite{DPCS2012} and Diacu~\cite{Diacu2012Book,Diacu2012TAMS,Diacu2015} (see also~\cite{Zhu2014}). On $\Hy^2$, we consider co-circular elliptic relative equilibria in which all $n$ bodies rotate rigidly along a \emph{common hyperbolic orbit circle of radius $R \in (0,\infty)$ centered at the rotation fixed point}---the exact hyperbolic counterpart of Chenciner's centered hypothesis (non-concentric co-circular configurations whose circle center differs from the rotation center, and hence whose bodies lie at unequal distances from the rotation axis, are outside the scope of this work). Crucially, \emph{spatial curvature breaks scale homogeneity}: the interaction kernel depends nontrivially on $R$ (interpolating from Newtonian $\alpha = 1$ as $R \to 0^+$ to $\alpha = 4$ as $R \to \infty$), so neither Wang's single-exponent criterion nor Wu's homogeneous periodic-lifting method applies to $\Hy^2$. Full-radius uniqueness of concentric co-circular elliptic relative equilibria on $\Hy^2$ has remained open for $n \ge 4$.
+The natural geometric generalization of the $n$-body problem to spaces of constant Gaussian curvature $\kappa \in \{-1, +1\}$---the hyperbolic plane $\Hy^2$ and the sphere $\Sp^2$, governed by the intrinsic cotangent potential $\sum_{i<j} m_i m_j \coth d_{ij}$ on $\Hy^2$ and $\sum_{i<j} m_i m_j \cot d_{ij}$ on $\Sp^2$---was developed systematically by Diacu, P\'erez-Chavela, and Santoprete~\cite{DPCS2012} and Diacu~\cite{Diacu2012Book,Diacu2012TAMS,Diacu2015} (see also~\cite{Zhu2014}). On $\Hy^2$, we consider co-circular elliptic relative equilibria in which all $n$ bodies rotate rigidly along a \emph{common hyperbolic orbit circle of radius $R \in (0,\infty)$ centered at the rotation fixed point}---the exact hyperbolic counterpart of Chenciner's centered hypothesis (non-concentric co-circular configurations whose circle center differs from the rotation center, and hence whose bodies lie at unequal distances from the rotation axis, are outside the scope of this work). Crucially, \emph{spatial curvature breaks scale homogeneity}: the interaction kernel depends nontrivially on $R$ (interpolating from Newtonian $\alpha = 1$ as $R \to 0^+$ to $\alpha = 4$ as $R \to \infty$), so neither Wang's single-exponent criterion nor Wu's homogeneous periodic-lifting method applies to $\Hy^2$. Several results are known for this class. Tibboel~\cite{Tibboel2016} proved the curved analogue of the Cors--Hall--Roberts theorem: in negative curvature, for fixed masses and rotation, each ordering of the masses admits at most one relative equilibrium with all bodies on a circle (cf.\ Lemma~\ref{lem:Wq-energy}(ii)). Diacu~\cite[Theorem~2]{Diacu2012TAMS} showed that a regular polygonal homographic orbit forces equal masses for every $n \ge 3$. For $n = 3$, Diacu~\cite[Theorem~4]{Diacu2015} proved that $\Hy^2$ carries no isosceles relative equilibria on such a circle other than the equal-mass equilateral ones, and the scalene case was stated in~\cite[Theorem~3]{Diacu2012TAMS} (Diacu later reported an error in that proof, at least in the spherical case~\cite[Remark~2]{Diacu2015}; see also~\cite{DiacuZhu2020}). Thus the $n = 3$ statement of Theorem~\ref{thm:hyp-main}(ii) is already claimed in the literature; our contribution there is a short self-contained proof that covers all triangles. To our knowledge, no uniqueness result of this kind is available on $\Hy^2$ for $n \ge 4$.
 
 Our primary contribution is a unified variational, spectral, and interval-arithmetic framework on $S^1$ that resolves full-radius hyperbolic rigidity for $n = 3,4,5,6$ across all $R \in (0,\infty)$ (together with universal all-$n$ structural bounds and a clean algebraic contrast with $\Sp^2$). Within the same framework, decoupling $F_{1/16}$ and $F_{1/12}$ yields an independent, self-contained verification of Euclidean Newtonian Chenciner rigidity at $n = 7$ via analytic reduction and certified computation.
 
@@ -74,7 +75,7 @@ Consider co-circular elliptic relative equilibria of $n \ge 3$ strictly positive
   \item \emph{All-$n$ structural constraints.} Every such concentric co-circular elliptic relative equilibrium on $\Hy^2$ (and in the limiting cases $q = 0, 1$) automatically satisfies the zero-center-of-mass identity $\sum_{i=0}^{n-1} m_i e^{\mathrm{i}\theta_i} = 0$, the strict mass cap $m_i < \frac{1}{2}$ for all $i$, and the sharp angular gap bound $\Delta_i \le \frac{2\pi}{3}$ for every consecutive gap $\Delta_i$ (with equality if and only if $n = 3$ and the configuration is the equal-mass equilateral triangle). Furthermore, at the equal-mass regular $n$-gon, the reduced radial Jacobian $D_m M_{\mathrm{red}}|_{\1^\perp}$ is strictly negative definite on the dipole ($k = 1$) and antipodal ($k = n/2$, even $n$) Fourier modes for all $n \ge 3$ and all $q \in [0,1]$.
   \item \emph{Purely analytic full-radius uniqueness for $n = 3$.} For $n = 3$ and every $R \in (0,\infty)$ (and in the limiting cases $q = 0, 1$), the equilateral triangle with equal masses is the unique concentric co-circular elliptic relative equilibrium on $\Hy^2$.
   \item \emph{Full-radius uniqueness for $n = 4,5,6$.} For $n \in \{4,5,6\}$ and every $R \in (0,\infty)$ (and in the limiting cases $q = 0, 1$), the regular $n$-gon with equal masses is the unique concentric co-circular elliptic relative equilibrium on $\Hy^2$ (up to rotation, reflection, and relabeling).
-  \item \emph{Sharp contrast with positive curvature $\Sp^2$.} On the unit sphere $\Sp^2$ ($q = -\rho^2/(1-\rho^2) < 0$, $\rho = \sin R \in (0,1)$), co-circular rigidity already fails at $n = 3$ via an algebraic family of non-regular isosceles equilibria (whose existence and bifurcations were established by Diacu~\cite{Diacu2015}; see also~\cite{Zhu2014}). Embedding this family into the same $q$-parameter model yields an elementary cubic-factorization proof of the complete five-regime positive-mass count: there are no non-regular isosceles equilibria for $\rho \in (0, \frac{4}{5}) \cup \{\sqrt{\frac{2}{3}}\}$, one at the saddle-node threshold $\rho = \frac{4}{5}$ ($\cos a = \frac{1}{4}$, $m_2/m_0 = \frac{1}{2}$), two distinct branches for $\rho \in (\frac{4}{5}, \sqrt{\frac{2}{3}})$, and a unique branch for $\rho \in (\sqrt{\frac{2}{3}}, 1)$; in particular, at $\rho = \frac{9}{10}$, $\cos a = \frac{9 + 5\sqrt{17}}{36}$ and $m_2/m_0 = \frac{9 + 5\sqrt{17}}{18}$ yield an explicit closed-form non-regular equilibrium at angles $(-a, a, \pi)$.
+  \item \emph{Sharp contrast with positive curvature $\Sp^2$.} On the unit sphere $\Sp^2$ ($q = -\rho^2/(1-\rho^2) < 0$, $\rho = \sin R \in (0,1)$), co-circular rigidity already fails at $n = 3$ via an algebraic family of non-regular isosceles equilibria (whose existence and bifurcations were established by Diacu~\cite[Theorem~3]{Diacu2015}; see also~\cite{Zhu2014}). Embedding this family into the same $q$-parameter model yields an elementary cubic-factorization proof of the complete five-regime positive-mass count: there are no non-regular isosceles equilibria for $\rho \in (0, \frac{4}{5}) \cup \{\sqrt{\frac{2}{3}}\}$, one at the saddle-node threshold $\rho = \frac{4}{5}$ ($\cos a = \frac{1}{4}$, $m_2/m_0 = \frac{1}{2}$), two distinct branches for $\rho \in (\frac{4}{5}, \sqrt{\frac{2}{3}})$, and a unique branch for $\rho \in (\sqrt{\frac{2}{3}}, 1)$; in particular, at $\rho = \frac{9}{10}$, $\cos a = \frac{9 + 5\sqrt{17}}{36}$ and $m_2/m_0 = \frac{9 + 5\sqrt{17}}{18}$ yield an explicit closed-form non-regular equilibrium at angles $(-a, a, \pi)$.
 \end{enumerate}
 \end{theorem}
 
@@ -369,6 +370,10 @@ For $n = 3$ and every $R \in (0,\infty)$ (and in the limiting cases $q = 0, 1$),
 Since $\Delta_0 + \Delta_1 + \Delta_2 = 2\pi$, at least one gap satisfies $\Delta_i \ge \frac{2\pi}{3}$. By Theorem~\ref{thm:gap-bound}, $\Delta_i = \frac{2\pi}{3}$ and the configuration must be the equal-mass equilateral triangle.
 \end{proof}
 
+\begin{remarkx}[Relation to earlier $n = 3$ results]
+For isosceles triangles the conclusion of Corollary~\ref{cor:hyp-n3} is~\cite[Theorem~4]{Diacu2015}, and the scalene case was stated in~\cite[Theorem~3]{Diacu2012TAMS} (see Section~\ref{sec:intro} for the status of that proof, and~\cite{DiacuZhu2020}). The argument above treats all triangles at once and uses only Theorem~\ref{thm:gap-bound}.
+\end{remarkx}
+
 \subsection{Exact all-\texorpdfstring{$n$}{n} dipole/antipodal spectral negativity and positive-curvature contrast on \texorpdfstring{$\Sp^2$}{S2}}\label{subsec:local-and-S2}
 
 At the equal-mass regular $n$-gon ($m = \frac{1}{n}\1$, $\theta_j = \frac{2\pi(j+1)}{n}$), the reduced radial map $M_{\mathrm{red}}(m, q) := M(m, \theta_{m,q}, q)$ has Jacobian $D_m M_{\mathrm{red}} = D_m M - C H_\theta^+ B$, where all four matrices are circulant. On the $k$-th real Fourier mode ($1 \le k \le \lfloor n/2 \rfloor$, $\phi_r := \frac{\pi r}{n}$, $s_r := \sin\phi_r$, $c_r := \cos\phi_r$), $D_m M_{\mathrm{red}}$ acts as multiplication by the real eigenvalue
@@ -410,7 +415,7 @@ On the unit sphere $\Sp^2$ ($\kappa = +1$, potential $\sum_{i<j} m_i m_j \cot d_
   \qquad\text{with}\qquad
   \frac{m_2}{m_0} = 2\cos a = 2(1 - 2w).
 \end{equation}
-While the existence and bifurcation of such non-regular spherical isosceles equilibria were established by Diacu~\cite{Diacu2015} (Theorems~3--4; see also~\cite{Zhu2014}), the quadratic characterization~\eqref{eq:S2-quad} yields an elementary derivation of the exact five-regime count of strictly positive-mass non-regular isosceles equilibria on the latitude circle of radius $\rho \in (0,1)$:
+While the existence and bifurcation of such non-regular spherical isosceles equilibria were established by Diacu~\cite{Diacu2015} (Theorem~3; see also~\cite{Zhu2014}), the quadratic characterization~\eqref{eq:S2-quad} yields an elementary derivation of the exact five-regime count of strictly positive-mass non-regular isosceles equilibria on the latitude circle of radius $\rho \in (0,1)$:
 \begin{itemize}[leftmargin=2em, itemsep=1pt, topsep=2pt]
   \item $0$ for $\rho \in (0, \frac{4}{5})$ and at the critical value $\rho = \sqrt{\frac{2}{3}}$ (where the two roots $w = \frac{1}{4}$ and $w = \frac{1}{2}$ correspond to the regular equilateral triangle and zero mass $m_2 = 0$, respectively);
   \item $1$ at the saddle-node threshold $\rho = \frac{4}{5}$ (double root $w = \frac{3}{8}$, $\cos a = \frac{1}{4}$, $m_2/m_0 = \frac{1}{2}$);
@@ -448,6 +453,10 @@ The root $w = \frac{1}{4}$ is the regular equilateral triangle $a = \frac{\pi}{3
 \]
 Checking the signs across $\rho \in (0,1)$ immediately yields the complete five-regime classification above (in particular, at $\rho = \frac{4}{5}$, $P_{4/5}(w) = \frac{64}{25}(w - \frac{3}{8})^2$, while at $\rho = \sqrt{\frac{2}{3}}$, $P_{\sqrt{2/3}}(w) = \frac{8}{3}(w - \frac{1}{4})(w - \frac{1}{2})$ has no roots in $(0,\frac{1}{2})\setminus\{\frac{1}{4}\}$), as well as the closed-form root~\eqref{eq:S2-exact-09} at $\rho = \frac{9}{10}$ (independently cross-checked in $256$-bit GNU~MPFR in \texttt{verify\_hyp\_boost.cpp}).
 \end{proof}
+
+\begin{remarkx}[Comparison with Diacu's Theorem~3]
+In~\cite[Theorem~3]{Diacu2015} the parallel circle is labelled by its distance $r = \cos R = \sqrt{1 - \rho^2}$ from the equatorial plane, so the thresholds $\rho = \frac{4}{5}$ and $\rho = \sqrt{\frac{2}{3}}$ are Diacu's $r = \frac{3}{5}$ and $r = \frac{\sqrt{3}}{3}$, and the regime counts of Proposition~\ref{prop:S2-break} agree with~\cite[Theorem~3]{Diacu2015} for every $r \ne \frac{\sqrt{3}}{3}$. The single difference is the endpoint $r = \frac{\sqrt{3}}{3}$, which~\cite[Theorem~3(i)]{Diacu2015} lists among the radii with a unique shape: there the two roots of $P_\rho$ are $w = \frac{1}{4}$ (the equilateral triangle) and $w = \frac{1}{2}$ ($m_2 = 0$), so under our convention (non-equilateral, strictly positive masses) the count is zero. Proposition~\ref{prop:S2-break} is therefore an elementary re-derivation, inside the $q$-parameter model, of a known classification rather than a new result.
+\end{remarkx}
 
 \section{Shared Certified Angle-Locking Framework}\label{sec:angle-lock}
 
@@ -679,11 +688,11 @@ By Lemma~\ref{lem:auto-com}(iii) and dihedral $D_n$-symmetry~\eqref{eq:Dn-sector
 \]
 (rounded strictly outward, with full-precision \texttt{\%.17g} and hexadecimal \texttt{\%a} endpoints logged at startup). We pre-bisect $Z_{\mathrm{root}}^{(n)}$ into $N_{\mathrm{sub}} = 2^{12} = 4096$ initial root subtrees for $n \in \{4,5\}$ and $N_{\mathrm{sub}} = 2^{14} = 16384$ for $n = 6$, distributed across worker threads via a race-free work-stealing pool (synchronized via ISO~C11 \texttt{<stdatomic.h>} acquire/release atomics and mutexes in C, and \texttt{std::atomic} plus byte-addressed \texttt{std::vector<uint8\_t>} flags in C++17; whenever a worker is idle, the right child of a bisection together with the same heuristic angle seed is offloaded to the shared stack, preserving the exact bisection tree independently of thread scheduling). Before exiting with code $0$, every verifier checks all thread creation/join return values and enforces that all $N_{\mathrm{sub}}$ subtrees completed, the task pool and active-worker count drained to zero, no abort occurred, and the exact binary-forest identity $V = 2L - N_{\mathrm{sub}}$ holds. On each box $Z \times Q$, the verifier tests seven elimination rules in order: (1) $D_n$ sector ($y_1 > \tan\frac{\pi}{n}\,x_1$); (2) sphere bound ($\norm{z}_2^2 \ge \frac{1}{2} - \frac{1}{n}$); (3) mass floor/cap ($\overline{m}_j(Z) \le m_{\mathrm{floor},n}$ or $\underline{m}_j(Z) \ge \frac{1}{2}$); (4) Certificate~E; (5) for $n = 6$, Certificate~G (Proposition~\ref{prop:certG}); (6) Certificate~P (when $0 \notin Z_z$, $\underline{m}_j(Z) > 10^{-5}$); (7) Certificate~O (with $K \in \{1,4,8\}$ and $4$- or $8$-slice $Q$-partitioning near $z = 0$, when $0 \in Z_z$ or $\max_a \abs{Z_a} < 0.14$). Uncertified boxes bisect at the midpoint of the axis contributing the largest Taylor-2 error in~\eqref{eq:factored-Taylor2} when angle locking fails (or the widest coordinate with $0.5$ weight on $q$ otherwise).
 
-All three cases $n = 4, 5, 6$ were independently cross-verified by two distinct implementations executed across three FMA-free compilation and arithmetic environments on a dual-socket AMD EPYC~9354 Linux \texttt{x86\_64} server (kernel \texttt{5.4.0-216-generic}):
+All three cases $n = 4, 5, 6$ were cross-verified by two implementations (the C++17 verifier ports the certificate logic of the C11 verifier onto an independent arithmetic layer) executed across three FMA-free compilation and arithmetic environments on a dual-socket AMD EPYC~9354 Linux \texttt{x86\_64} server (kernel \texttt{5.4.0-216-generic}):
 \begin{enumerate}[label=\textbf{Env.~\arabic*.}, leftmargin=4.2em, itemsep=1pt]
   \item \textbf{Zero-dependency ISO~C11 + GCC~9.4.0} (\texttt{prove\_hyp\_n456.c} + \texttt{iv\_core.h}, flags \texttt{-std=c11}, \texttt{-O2}, \texttt{-fno-fast-math}, \texttt{-ffp-contract=off}), bit-exact $\pm 1\ulp$ outward rounding (Appendix~\ref{app:interval}), $0$ FMA instructions (\texttt{objdump -d});
   \item \textbf{Zero-dependency ISO~C11 + Clang~8.0.1} (identical C11 source and flags), $0$ FMA instructions;
-  \item \textbf{C++17 Boost.Interval + 256-bit GNU~MPFR + G++~9.4.0} (independent implementation \texttt{verify\_hyp\_boost.cpp}, flags \texttt{-std=c++17}, \texttt{-O2}, \texttt{-fno-fast-math}, \texttt{-ffp-contract=off}, \texttt{-frounding-math}), x86-64 hardware MXCSR directed rounding (\texttt{rounded\_arith\_opp})~\cite{BoostInterval2006}, with all global constants, uniform mass floors, and Proposition~\ref{prop:monotone-fail} rigorously certified (and~\eqref{eq:S2-exact-09} cross-checked in $256$-bit MPFR~\cite{MPFR2007}), $0$ FMA instructions.
+  \item \textbf{C++17 Boost.Interval + 256-bit GNU~MPFR + G++~9.4.0} (the ported implementation \texttt{verify\_hyp\_boost.cpp}, flags \texttt{-std=c++17}, \texttt{-O2}, \texttt{-fno-fast-math}, \texttt{-ffp-contract=off}, \texttt{-frounding-math}), x86-64 hardware MXCSR directed rounding (\texttt{rounded\_arith\_opp})~\cite{BoostInterval2006}, with all global constants, uniform mass floors, and Proposition~\ref{prop:monotone-fail} rigorously certified (and~\eqref{eq:S2-exact-09} cross-checked in $256$-bit MPFR~\cite{MPFR2007}), $0$ FMA instructions.
 \end{enumerate}
 
 \begin{table}[t]
@@ -953,7 +962,7 @@ Proposition~\ref{prop:monotone-fail} explains geometrically why our $\Hy^2$ comp
 \appendix
 \section{Rigorous IEEE-754 Outward Rounding and Wilkinson Trigonometric Bound}\label{app:interval}
 
-Both zero-dependency ISO~C11 verifiers (\texttt{prove\_hyp\_n456.c}, which includes \texttt{iv\_core.h}, and the single-file standalone \texttt{prove\_euc\_n7.c}, which embeds a verbatim copy of the same outward-rounding and Horner trigonometric routines) are compiled on Linux \texttt{x86\_64} under the System~V AMD64 ABI, which uses SSE2 scalar binary64 instructions exclusively (no x87 $80$-bit extended-precision double rounding), under strict IEEE-754 binary64 round-to-nearest-even semantics~\cite{IEEE754} using the flags \texttt{-std=c11}, \texttt{-O2}, \texttt{-fno-fast-math}, and \texttt{-ffp-contract=off} (disabling FMA contraction, audited via \texttt{objdump -d} to contain $0$ FMA instructions), and abort immediately on any non-finite value.
+Both zero-dependency ISO~C11 verifiers (\texttt{prove\_hyp\_n456.c}, which includes \texttt{iv\_core.h}, and the single-file standalone \texttt{prove\_euc\_n7.c}, which embeds a copy of the same outward-rounding and Horner trigonometric routines, identical in code up to comments and the omission of the helper \texttt{iv\_abs\_hi}) are compiled on Linux \texttt{x86\_64} under the System~V AMD64 ABI, which uses SSE2 scalar binary64 instructions exclusively (no x87 $80$-bit extended-precision double rounding), under strict IEEE-754 binary64 round-to-nearest-even semantics~\cite{IEEE754} using the flags \texttt{-std=c11}, \texttt{-O2}, \texttt{-fno-fast-math}, and \texttt{-ffp-contract=off} (disabling FMA contraction, audited via \texttt{objdump -d} to contain $0$ FMA instructions), and abort immediately on any non-finite value.
 
 \begin{lemma}[Bit-exact outward rounding]\label{lem:outward}
 Under strict IEEE-754 binary64 round-to-nearest-even arithmetic with no extended-precision double rounding (x86-64 SSE2) and FMA contraction disabled, every primitive operation $y = \fl(a \circ b)$ ($\circ \in \{+,-,\times,/\}$) and $y = \fl(\sqrt{a})$ producing a finite result $y$ obeys $\abs{y - y_{\mathrm{exact}}} \le \frac{1}{2}\ulp(y)$. Defining $\operatorname{rd\_dn}(y) := \operatorname{nextafter}(y,-\infty)$ and $\operatorname{rd\_up}(y) := \operatorname{nextafter}(y,+\infty)$ (implemented by $\pm 1$ on the \texttt{uint64\_t} bit pattern, mapping $\pm 0.0$ to $-2^{-1074}$ for $\operatorname{rd\_dn}$ and $+2^{-1074}$ for $\operatorname{rd\_up}$, and verified against \texttt{nextafter} at startup), we have $\operatorname{rd\_dn}(y) < y_{\mathrm{exact}} < \operatorname{rd\_up}(y)$ strictly for every finite $y$.
@@ -991,16 +1000,16 @@ Let $u_{\mathrm{m}} := 2^{-53} \approx 1.11023 \times 10^{-16}$~\cite{Higham2002
 Two implementation safeguards ensure that both arithmetic backends remain within their certified hypotheses throughout every run:
 \begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=0pt, topsep=2pt]
   \item \emph{Trigonometric input domain $[-1.58, 6.50]$.} During branch-and-bound, \texttt{iv\_sin} and \texttt{iv\_cos} are never invoked on raw angle coordinates or shifted representatives $\tilde{\theta}_i$ directly; every dynamic call takes a translation-invariant pairwise half-angle $\phi_{ij} = \frac{1}{2}(\theta_j - \theta_i) \in (0,\pi) \subset [-1.58, 6.50]$ (invariant under $\theta \mapsto \tilde{\theta} = \theta + c\1$). At startup, Fourier-basis initialization reduces integer multiples modulo $n$ so every angle lies in $[0, 2\pi) \subset [-1.58, 6.50]$. Furthermore, both \texttt{iv\_sin} and \texttt{iv\_cos} enforce a hard runtime domain guard (\texttt{I.lo < -1.58 || I.hi > 6.50 || I.lo > I.hi}) that immediately aborts with exit code~$1$ upon any violation.
-  \item \emph{GCC \texttt{-frounding-math} in Env.~3.} Because GCC's support for \texttt{\#pragma STDC FENV\_ACCESS ON} is incomplete, \texttt{verify\_hyp\_boost.cpp} and \texttt{verify\_euc\_n7\_boost.cpp} isolate every hardware-rounded block inside an RAII \texttt{RoundGuard} that calls the opaque library routine \texttt{std::fesetround(FE\_UPWARD)} on entry and restores the mode on exit. Within each \texttt{RoundGuard} scope, the MXCSR rounding mode stays fixed at \texttt{FE\_UPWARD} (using Boost.Interval's \texttt{rounded\_arith\_opp} negation trick with zero mid-expression rounding-mode switches), all non-dyadic global constants are computed at runtime via $256$-bit GNU~MPFR directed rounding (preventing compile-time constant folding), and startup executes a \texttt{volatile}-guarded hardware directed-rounding self-test on $1/3$, $1 + 10^{-25}$, and $\sqrt{2}$. Independently, Env.~1 and Env.~2 never alter the hardware rounding mode at all (staying in default IEEE-754 \texttt{FE\_TONEAREST} via Lemma~\ref{lem:outward}).
+  \item \emph{GCC \texttt{-frounding-math} in Env.~3.} Because GCC's support for \texttt{\#pragma STDC FENV\_ACCESS ON} is incomplete, \texttt{verify\_hyp\_boost.cpp} and \texttt{verify\_euc\_n7\_boost.cpp} isolate every hardware-rounded block inside an RAII \texttt{RoundGuard} that calls the opaque library routine \texttt{std::fesetround(FE\_UPWARD)} on entry and restores the mode on exit. Within each \texttt{RoundGuard} scope, addition, subtraction, multiplication, and division keep the MXCSR rounding mode fixed at \texttt{FE\_UPWARD} (Boost.Interval's \texttt{rounded\_arith\_opp} negation trick). The one exception is the lower endpoint of \texttt{sqrt}: \texttt{rounded\_arith\_opp::sqrt\_down} switches to \texttt{FE\_DOWNWARD} and back, so its correctness relies on \texttt{-frounding-math} keeping the two square-root evaluations separate. All non-dyadic global constants are computed at runtime via $256$-bit GNU~MPFR directed rounding (preventing compile-time constant folding). At startup, \texttt{verify\_euc\_n7\_boost.cpp} executes a \texttt{volatile}-guarded hardware directed-rounding self-test on $1/3$, $1 + 10^{-25}$, and $\sqrt{2}$ (the last compared against $256$-bit MPFR), whereas \texttt{verify\_hyp\_boost.cpp} tests $1/3$ only. Independently, Env.~1 and Env.~2 never alter the hardware rounding mode at all (staying in default IEEE-754 \texttt{FE\_TONEAREST} via Lemma~\ref{lem:outward}).
 \end{enumerate}
 
 \section{Lemma-to-Code Audit Map and Artifact Availability}\label{app:audit}
 
-Cross-verification across Env.~1--3 combines two \emph{distinct implementations} (zero-dependency ISO~C11 vs.\ C++17 Boost.Interval + $256$-bit GNU~MPFR) in addition to two C compilers. To facilitate direct human audit of consistency between the mathematical reductions in Sections~\ref{sec:hyp-model}--\ref{sec:conjecture} and their executable implementations, Table~\ref{tab:audit-map} maps every pruning rule, analytic floor, and certificate to its exact functions and line ranges in the archived source files.
+Cross-verification across Env.~1--3 combines two implementations with distinct arithmetic layers (zero-dependency ISO~C11 vs.\ C++17 Boost.Interval + $256$-bit GNU~MPFR) in addition to two C compilers. The C++17 verifiers port the certificate logic of the C11 verifiers statement for statement (same pruning rules, heuristics, and thresholds), so their agreement excludes rounding and trigonometric-enclosure errors but does not by itself exclude an error shared by both. To facilitate direct human audit of consistency between the mathematical reductions in Sections~\ref{sec:hyp-model}--\ref{sec:conjecture} and their executable implementations, Table~\ref{tab:audit-map} maps every pruning rule, analytic floor, and certificate to its exact functions and line ranges in the archived source files.
 
 \begin{table}[!ht]
 \centering
-\caption{Lemma-to-code audit map linking every certified component of the proofs to exact functions and line ranges across both independent implementations (\texttt{code/} directory; \texttt{hyp} denotes the $\Hy^2$ verifiers and \texttt{euc} denotes the Euclidean $n=7$ verifiers).}
+\caption{Lemma-to-code audit map linking every certified component of the proofs to exact functions and line ranges across both implementations (\texttt{code/} directory; \texttt{hyp} denotes the $\Hy^2$ verifiers and \texttt{euc} denotes the Euclidean $n=7$ verifiers).}
 \label{tab:audit-map}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
@@ -1008,7 +1017,7 @@ Cross-verification across Env.~1--3 combines two \emph{distinct implementations}
 \toprule
 \textbf{Paper Result / Rule} & \textbf{ISO~C11 Implementation} & \textbf{C++17 Boost.Interval + MPFR-256} \\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Arithmetic primitives (\texttt{hyp}: \texttt{iv\_core.h}; \texttt{euc}: verbatim copy in \texttt{prove\_euc\_n7.c}; Boost \texttt{hyp}/\texttt{euc})}} \\
+\multicolumn{3}{@{}l}{\emph{Arithmetic primitives (\texttt{hyp}: \texttt{iv\_core.h}; \texttt{euc}: copy in \texttt{prove\_euc\_n7.c}; Boost \texttt{hyp}/\texttt{euc})}} \\
 Outward rounding (Lem.~\ref{lem:outward}) & \texttt{rd\_dn/up} (\texttt{hyp} L35--61; \texttt{euc} L56--82), & \texttt{RoundGuard} (\texttt{hyp} L61--70; \texttt{euc} L60--69), \\
  & self-tests (\texttt{hyp} L199--207; \texttt{euc} L851--858) & self-tests (\texttt{hyp} L2161--2177; \texttt{euc} L958--972) \\
 Polynomial trig (Lem.~\ref{lem:trig-pad}) & \texttt{iv\_sin/cos} (\texttt{hyp} L166--197; \texttt{euc} L187--220), & \texttt{iv\_sin/cos} (\texttt{hyp} L153--184; \texttt{euc} L151--182), \\
@@ -1037,7 +1046,7 @@ Cert~2 (Prop.~\ref{prop:circ-lock},~\ref{prop:cycle-res}, Thm.~\ref{thm:break-ba
 \end{table}
 
 \paragraph{Artifact availability and SHA-256 manifest.}
-All five source files, all twelve verbatim stdout logs ($9$ runs for $\Hy^2$ $n=4,5,6$ and $3$ runs for Euclidean $n=7$), the Section~\ref{sec:conjecture} $60$-digit sampling script (\texttt{scripts/check\_conjecture61.py}), a one-command build/FMA-audit/verification \texttt{Makefile}, and a verbatim \texttt{SHA256SUMS} manifest are publicly available at \url{https://github.com/nut109/hyperbolic-n-body-chenciner-rigidity} and permanently archived on Zenodo (\href{https://doi.org/10.5281/zenodo.25176750}{\texttt{doi:10.5281/\allowbreak zenodo.25176750}}), as well as packaged alongside this manuscript as ancillary files. Note that the archived logs record raw program stdout without embedded compiler/host/commit headers; independent verification rests on rebuilding and executing the source files directly via \texttt{make build check-fma verify-all-logged}. The five C/C++ source files and sampling script match the following SHA-256 checksums:
+All five source files, all twelve verbatim output logs ($9$ runs for $\Hy^2$ $n=4,5,6$ and $3$ runs for Euclidean $n=7$), the Section~\ref{sec:conjecture} $60$-digit sampling script (\texttt{scripts/check\_conjecture61.py}), a one-command build/FMA-audit/verification \texttt{Makefile}, and a verbatim \texttt{SHA256SUMS} manifest are publicly available at \url{https://github.com/nut109/hyperbolic-n-body-chenciner-rigidity} and permanently archived on Zenodo (\href{https://doi.org/10.5281/zenodo.25176750}{\texttt{doi:10.5281/\allowbreak zenodo.25176750}}), as well as packaged alongside this manuscript as ancillary files. Note that the archived logs record raw program output (stdout together with the stderr progress lines) without embedded compiler/host/commit headers; independent verification rests on rebuilding and executing the source files directly via \texttt{make build check-fma verify-all-logged}. The five C/C++ source files and sampling script match the following SHA-256 checksums:
 \begin{itemize}[leftmargin=2em, itemsep=0pt, topsep=2pt, parsep=0pt]
   \item \texttt{iv\_core.h}: {\footnotesize\texttt{4eb66acb3c2f89d8baeb84cda140d7bba69a2ffe7f96d2707cead0e49734b10b}}
   \item \texttt{prove\_hyp\_n456.c}: {\footnotesize\texttt{fc6a498437458caedbfbe86622b4526a55926af15d67399cd9b29c6060233d5c}}
@@ -1048,7 +1057,7 @@ All five source files, all twelve verbatim stdout logs ($9$ runs for $\Hy^2$ $n=
 \end{itemize}
 
 {\small
-\begin{thebibliography}{16}
+\begin{thebibliography}{22}
 \setlength{\itemsep}{1.5pt}
 
 \bibitem{ACS2012}
@@ -1067,6 +1076,16 @@ A.~Chenciner,
 in \emph{New Advances in Celestial Mechanics and Hamiltonian Systems},
 Kluwer/Plenum, 2004, pp.~63--76.
 
+\bibitem{CV2019}
+M.~Corbera and C.~Valls,
+\emph{On centered co-circular central configurations of the $n$-body problem},
+J.\ Dynam.\ Differential Equations \textbf{31} (2019), no.~4, 2053--2060.
+
+\bibitem{CHR2014}
+J.~M.~Cors, G.~R.~Hall, and G.~E.~Roberts,
+\emph{Uniqueness results for co-circular central configurations for power-law potentials},
+Phys.\ D \textbf{280--281} (2014), 44--47.
+
 \bibitem{Diacu2012TAMS}
 F.~Diacu,
 \emph{Polygonal homographic orbits of the curved $n$-body problem},
@@ -1080,12 +1099,17 @@ Atlantis Studies in Dynamical Systems, Vol.~1, Atlantis Press, Paris, 2012.
 \bibitem{Diacu2015}
 F.~Diacu,
 \emph{Bifurcations of the Lagrangian orbits from the classical to the curved $3$-body problem},
-arXiv:1508.06043, 2015.
+J.\ Math.\ Phys.\ \textbf{57} (2016), no.~11, 112701 (arXiv:1508.06043; theorem numbers refer to the arXiv version).
 
 \bibitem{DPCS2012}
 F.~Diacu, E.~P\'erez-Chavela, and M.~Santoprete,
 \emph{The $n$-body problem in spaces of constant curvature. Part~I: Relative equilibria},
 J.\ Nonlinear Sci.\ \textbf{22} (2012), 247--266.
+
+\bibitem{DiacuZhu2020}
+F.~Diacu and S.~Zhu,
+\emph{Almost all $3$-body relative equilibria on $\mathbb{S}^2$ and $\mathbb{H}^2$ are inclined},
+Discrete Contin.\ Dyn.\ Syst.\ Ser.~S \textbf{13} (2020), no.~4, 1131--1143.
 
 \bibitem{MPFR2007}
 L.~Fousse, G.~Hanrot, V.~Lef\`evre, P.~P\'elissier, and P.~Zimmermann,
@@ -1094,9 +1118,14 @@ ACM Trans.\ Math.\ Softw.\ \textbf{33} (2007), Article~13.
 
 \bibitem{Hampton2005}
 M.~Hampton,
-\emph{Co-circular configurations in the four-body problem},
+\emph{Co-circular central configurations in the four-body problem},
 in \emph{Equadiff 2003: Proceedings of the International Conference on Differential Equations},
 World Scientific, 2005, pp.~993--998.
+
+\bibitem{Hampton2016}
+M.~Hampton,
+\emph{Splendid isolation: local uniqueness of the centered co-circular relative equilibria in the $N$-body problem},
+Celestial Mech.\ Dynam.\ Astronom.\ \textbf{124} (2016), no.~2, 145--153.
 
 \bibitem{Higham2002}
 N.~J.~Higham,
@@ -1113,10 +1142,20 @@ J.~Llibre and C.~Valls,
 \emph{The co-circular central configurations of the $5$-body problem},
 J.\ Dynam.\ Differential Equations \textbf{27} (2015), 55--67.
 
+\bibitem{TZ2024Perturb}
+Z.~Tang and S.~Zhu,
+\emph{Perturbing masses: A study of centered co-circular central configurations in power-law $n$-body problems},
+Phys.\ D \textbf{461} (2024), 134115.
+
 \bibitem{TZ2024}
 Z.~Tang and S.~Zhu,
 \emph{On the nonexistence of centered co-circular central configurations with three unequal masses},
 arXiv:2407.04702, 2024.
+
+\bibitem{Tibboel2016}
+P.~Tibboel,
+\emph{Finiteness of polygonal relative equilibria for generalised quasi-homogeneous $n$-body problems and $n$-body problems in spaces of constant curvature},
+J.\ Math.\ Anal.\ Appl.\ \textbf{441} (2016), 183--193.
 
 \bibitem{Wang2023}
 Z.~Wang,
@@ -1126,7 +1165,7 @@ J.\ Differential Equations \textbf{361} (2023), 376--390.
 \bibitem{Wu2026}
 C.-Y.~Wu,
 \emph{Centered cocircular central configurations for homogeneous and logarithmic potentials},
-unrefereed preprint (\url{https://hexagonmath.org/2611.00760v1}) and Lean~4 formalization (GitHub repository \texttt{andersonwu2000/\allowbreak Asterism-formalizations}, tag \texttt{acs12-2026-11-20}), November 2026.
+unrefereed preprint, Hexagon identifier \texttt{2611.00760} (\url{https://hexagonmath.org/2611.00760}, version~2 of 21 November 2026; a Hexagon identifier, not an arXiv number), and Lean~4 formalization (GitHub repository \texttt{andersonwu2000/\allowbreak Asterism-formalizations}, tag \texttt{acs12-2026-11-20}), November 2026.
 
 \bibitem{Zhu2014}
 S.~Zhu,
