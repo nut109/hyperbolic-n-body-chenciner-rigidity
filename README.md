@@ -6,7 +6,7 @@
 **Authors:** Fashen Ren (`fren483@connect.hkust-gz.edu.cn`, ORCID: [0009-0006-4822-8620](https://orcid.org/0009-0006-4822-8620)), Shibo Zheng (`2023151610075@stu.scu.edu.cn`, ORCID: [0009-0006-4347-0098](https://orcid.org/0009-0006-4347-0098))  
 **Preprint (Zenodo DOI):** [10.5281/zenodo.25177812](https://doi.org/10.5281/zenodo.25177812)  
 **Code & Logs Archive (Zenodo Concept DOI):** [10.5281/zenodo.25176750](https://doi.org/10.5281/zenodo.25176750)  
-**Manuscript:** [paper/main.pdf](paper/main.pdf) (24 pages, LaTeX source in [paper/main.tex](paper/main.tex))  
+**Manuscript:** [paper/main.pdf](paper/main.pdf) (25 pages, LaTeX source in [paper/main.tex](paper/main.tex))  
 **2020 Mathematics Subject Classification:** `70F10` (Primary); `65G20`, `65G40` (Secondary)  
 **Keywords:** co-circular central configurations, Chenciner's problem, curved $n$-body problem, hyperbolic plane, relative equilibria, interval arithmetic, computer-assisted proof  
 **License:** Code & logs under [MIT](LICENSE); manuscript under CC BY 4.0
@@ -15,14 +15,14 @@
 
 ## Theorem-to-Artifact Verification Map
 
-Every result in [paper/main.pdf](paper/main.pdf) is either proved purely analytically or cross-verified by **two independent FMA-free interval-arithmetic implementations** (zero-dependency ISO C11 and C++17 Boost.Interval + 256-bit GNU MPFR) executed across **three compilation/arithmetic environments** (`GCC 9.4.0`, `Clang 8.0.1`, `G++ 9.4.0 + Boost.Interval + MPFR-256`):
+Every result in [paper/main.pdf](paper/main.pdf) is either proved purely analytically or cross-verified by **two FMA-free interval-arithmetic implementations with independent arithmetic layers** (zero-dependency ISO C11 and C++17 Boost.Interval + 256-bit GNU MPFR; the C++17 verifiers port the certificate logic of the C11 verifiers, so agreement rules out rounding/trig-layer errors, not a shared logical error) executed across **three compilation/arithmetic environments** (`GCC 9.4.0`, `Clang 8.0.1`, `G++ 9.4.0 + Boost.Interval + MPFR-256`):
 
 | Result | Scope | Proof Type | Verification Code & Logs | Status |
 |---|---|---|---|---|
 | **Theorem 1.1(i)** (Lemmas 2.1–2.3, Thm. 2.4, Prop. 2.6) | All $n \ge 3$, all $q \in [0, 1]$: concentric orbit-circle automatic zero CoM, $m_i < \frac{1}{2}$, sharp $\Delta_i \le \frac{2\pi}{3}$, dipole/antipodal spectral negativity | Purely analytic | — | Proved |
 | **Theorem 1.1(ii)** (Corollary 2.5) | $\mathbb{H}^2$, $n = 3$, all $R \in (0, \infty)$ ($q \in [0, 1]$) | Purely analytic | — | Proved |
 | **Theorem 1.1(iii)** (Section 4) | $\mathbb{H}^2$, $n = 4, 5, 6$, all $R \in (0, \infty)$ ($q \in [0, 1]$) | Variational + CAP | `code/prove_hyp_n456.c`, `code/iv_core.h`, `code/verify_hyp_boost.cpp` → `logs/hyp_n{4,5,6}_{gcc,clang,boost_mpfr}.log` (9 runs) | Certified (9/9, 0 FMA) |
-| **Theorem 1.1(iv)** (Proposition 2.7) | $\mathbb{S}^2$ ($q < 0$), $n = 3$, full 5-regime algebraic bifurcation classification for $\rho = \sin R \in (0, 1)$ | Purely analytic (closed form) + MPFR cross-check | Exact cubic factorization; $\rho = \frac{9}{10}$ cross-checked in `code/verify_hyp_boost.cpp` → `logs/hyp_n4_boost_mpfr.log` | Proved & cross-checked |
+| **Theorem 1.1(iv)** (Proposition 2.7) | $\mathbb{S}^2$ ($q < 0$), $n = 3$, full 5-regime algebraic bifurcation classification for $\rho = \sin R \in (0, 1)$ | Purely analytic (closed form; elementary re-derivation of Diacu 2016, Thm. 3) + MPFR cross-check | Exact cubic factorization; $\rho = \frac{9}{10}$ cross-checked in `code/verify_hyp_boost.cpp` → `logs/hyp_n4_boost_mpfr.log` | Proved & cross-checked |
 | **Theorem 1.2** (Section 5) | Euclidean Newtonian $n = 7$ ($q = 0$, Chenciner's problem / ACS Problem 12) | $f_{16}/F_{1/12}$ decoupling + Jensen floor ($m_i > 0.046$) + CAP | `code/prove_euc_n7.c`, `code/verify_euc_n7_boost.cpp` → `logs/euc_n7_{gcc,clang,boost_mpfr}.log` (3 runs) | Certified (3/3, 0 FMA) |
 | **Conjecture 6.1** (Sharpness & sampling) | All $n \ge 3$, all $q \in [0, 1]$: uniform sharpness of $\frac{n}{n-1}$, $n=3$ symmetric slice, and $10{,}000$-sample + $60$-digit check | Purely analytic (sharpness) + `scripts/check_conjecture61.py`; conjecture open for general $n$ | `scripts/check_conjecture61.py` (`make check-conjecture61`) | Sharpness proved |
 | **Proposition 6.2** | Indefiniteness of $\operatorname{Sym}(D_m M_{\mathrm{red}})|_{\mathbf{1}^\perp}$ at $n = 4, q = 0$ | Analytic negative direction + Boost.Interval Krawczyk/Cholesky | `code/verify_hyp_boost.cpp` → `logs/hyp_n4_boost_mpfr.log` | Certified |
@@ -42,13 +42,13 @@ hyperbolic-n-body-chenciner-rigidity/
 ├── SHA256SUMS                      # Verbatim SHA-256 manifest for all 5 source files, 1 script & 12 logs
 ├── .gitignore
 ├── paper/
-│   ├── main.tex                    # Complete 24-page LaTeX manuscript (0 warnings, 0 overfulls)
+│   ├── main.tex                    # Complete 25-page LaTeX manuscript (0 warnings, 0 overfulls)
 │   └── main.pdf                    # Compiled PDF (embedded Title/Author/MSC/Keywords metadata)
 ├── code/
 │   ├── iv_core.h                   # Bit-exact ±1 ulp outward rounding & Wilkinson trig header (for prove_hyp_n456.c)
 │   ├── prove_hyp_n456.c            # Zero-dependency ISO C11 verifier for H^2 (n = 4, 5, 6; q in [0,1])
 │   ├── verify_hyp_boost.cpp        # Independent C++17 Boost.Interval + MPFR-256 verifier for H^2 & Prop 6.2
-│   ├── prove_euc_n7.c              # Single-file standalone ISO C11 verifier for Euclidean n = 7 (verbatim iv_core.h copy)
+│   ├── prove_euc_n7.c              # Single-file standalone ISO C11 verifier for Euclidean n = 7 (embedded iv_core.h routines)
 │   └── verify_euc_n7_boost.cpp     # Independent C++17 Boost.Interval + MPFR-256 verifier for n = 7
 ├── scripts/
 │   └── check_conjecture61.py       # 10,000-sample binary64 + 60-digit near-critical audit for Conjecture 6.1
@@ -78,7 +78,8 @@ All six binaries compile under strict IEEE-754 binary64 arithmetic with FMA cont
 make sha256
 
 # 2. Build all 6 binaries and verify 0 FMA instructions across every binary
-#    (override CLANG=clang if clang-8 is not installed under that versioned name)
+#    (override CLANG=clang if clang-8 is not installed under that versioned name;
+#     on macOS the Makefile adds -D_DARWIN_C_SOURCE for prove_euc_n7.c automatically)
 make build check-fma
 
 # 3. Fast verification (<10 s on multi-core x86_64): H^2 n=4,5 + Prop 6.2 + MPFR S^2 cross-check

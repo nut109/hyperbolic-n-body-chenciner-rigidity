@@ -2,6 +2,13 @@
 
 This changelog tracks public releases, mathematical refinements, and verifier audits for the manuscript and computer-assisted proof package. Prior versions will remain archived via Git tags (and Zenodo versioned snapshots once a release DOI is minted).
 
+## Unreleased — Review fixes (2026-12-15)
+
+- **Prior work and citations (`paper/main.tex`)**: corrected the pointer to Diacu's curved 3-body paper (Theorem 3 is the $\mathbb{S}^2$ isosceles family; Theorem 4 is the $\mathbb{H}^2$ isosceles nonexistence result) and cited its journal version; stated that the $n = 3$ result on $\mathbb{H}^2$ is already claimed in the literature (Diacu 2012, Diacu 2016, Diacu–Zhu 2020) and that Proposition 2.7 re-derives Diacu's Theorem 3, noting the one endpoint ($\rho = \sqrt{2/3}$) where the counts differ; added Tibboel (2016), Cors–Hall–Roberts (2014), Hampton (2016), Corbera–Valls (2019), and Tang–Zhu (Physica D 2024); fixed Hampton's 2005 title; updated the Wu reference to version 2 and stated what Wu's theorem would subsume.
+- **Verification claims**: replaced "two independent implementations" by "two implementations with independent arithmetic layers" (the C++17 verifiers port the C11 certificate logic); corrected Appendix A on the Boost `sqrt` lower-endpoint rounding switch, on the startup self-tests actually run by each Boost verifier, on the embedded `iv_core.h` copy, and on the logs containing stderr progress lines.
+- **Makefile**: `check-fma` now also matches `vfnmadd*`/`vfnmsub*` (and AArch64 `fnmadd`/`fnmsub`), which the previous pattern missed; `prove_euc_n7.c` builds on macOS via `-D_DARWIN_C_SOURCE`.
+- Zero changes to `code/`, `scripts/`, or `logs/` (`make sha256` passes 18/18). Theorem, proposition, and equation numbers are unchanged (the two new remarks are unnumbered).
+
 ## v1.0.1 — Permanent Zenodo DOI Embedded (2026-12-14)
 
 - Embedded the permanent Zenodo Concept DOI (`10.5281/zenodo.25176750`, always resolving to the latest archival snapshot) in `paper/main.tex`, `paper/main.pdf`, `CITATION.cff`, and `README.md` (with Zenodo badge and BibTeX `doi` field).

@@ -5,6 +5,12 @@ CXX     ?= g++
 CFLAGS  := -std=c11 -O2 -fno-fast-math -ffp-contract=off -pthread -Wall -Wextra
 CXXFLAGS:= -std=c++17 -O2 -fno-fast-math -ffp-contract=off -frounding-math -pthread -Wall -Wextra
 
+# prove_euc_n7.c defines _POSIX_C_SOURCE unconditionally, which hides _SC_NPROCESSORS_ONLN on macOS.
+# Supplying the feature macro here keeps the archived source file (and its SHA-256) unchanged.
+ifeq ($(shell uname -s),Darwin)
+code/prove_euc_n7_gcc code/prove_euc_n7_clang: CFLAGS += -D_DARWIN_C_SOURCE
+endif
+
 BINS := \
 	code/prove_hyp_n456_gcc \
 	code/prove_hyp_n456_clang \
@@ -39,7 +45,7 @@ code/verify_euc_n7_boost: code/verify_euc_n7_boost.cpp
 
 check-fma: build
 	@for bin in $(BINS); do \
-		cnt=$$(objdump -d "$$bin" | grep -E 'v?fm(add|sub|nmadd|nmsub)' | wc -l | tr -d ' '); \
+		cnt=$$(objdump -d "$$bin" | grep -Ei 'v?fn?m(add|sub)' | wc -l | tr -d ' '); \
 		echo "$$bin: $$cnt FMA instructions"; \
 		test "$$cnt" -eq 0 || exit 1; \
 	done
